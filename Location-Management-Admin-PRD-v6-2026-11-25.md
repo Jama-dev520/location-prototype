@@ -1,6 +1,6 @@
 # Location Management Admin Console — Product Requirements Document
 
-**Version 8.6.0 ｜ 2026-11-30 ｜ Status: draft for review**
+**Version 8.7.0 ｜ 2026-11-30 ｜ Status: draft for review**
 
 Companion files: clickable prototype (`index.html`), Duplicate check v3.0 (rule document), field mapping (v5.1.0, pending update to this model).
 
@@ -187,7 +187,17 @@ Using the duplicate score rather than a bespoke one is the point: *"why is this 
 
 The anchor is deliberately not "the first row". A base that depends on the current sort re-ranks the whole list whenever another filter changes, which reads as if the data moved. The oldest record is fixed, and it is also the row every later record could be a duplicate of. Grouping happens after ranking, so a **marked** duplicate still sits next to its primary.
 
-### 6.4 Empty state
+### 6.4 Pagination
+
+The list is paged at **20 rows** by default (50 and 100 selectable in the pager). Three rules:
+
+- **Paging comes after ranking.** Ordering is a property of the whole result, so the sort runs first and the page slices the sorted list — page 2 of a zip lookup is the next twenty *by score*, not an arbitrary twenty.
+- **The count is about the result, never the page.** The toolbar reads `33 vendor location(s) · page 1 of 2`, the pager reads `Showing 1–20 of 33`, and **Export CSV writes every filtered row**, not the visible page.
+- **A selection outlives the page it was made on.** Ticks live in a set, not in the DOM; changing pages, changing the page size or coming back from a profile keeps them. The batch bar says so (`2 selected · 1 on other pages`), because a count whose rows you cannot see is a count you have to be told about. `Select all` means **all on this page** — selecting rows nobody has looked at is not a selection.
+
+Any filter change returns to page 1.
+
+### 6.5 Empty state
 
 A filter combination with no matches says so and offers a Reset. It does not silently show the full list.
 
@@ -472,6 +482,7 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 12. The `Duplicates` filter returns the pair together, adjacent, primary first.
 13. A Zipcode lookup returns every record of that zip, ranked by the duplicate-check score against the oldest record in the result; the score is printed on each other row and the anchor is labelled. The same number appears in `Mark as duplicate` for that pair. Narrowing the same zip with another filter changes neither the anchor nor the relative order.
 14. Reset clears the text fields, all nine facets and the zip condition; the row count returns to the full list.
+14b. The list pages at 20 rows by default (50 / 100 selectable). The pager states `Showing 1–20 of 33`, the toolbar adds `page 1 of 2`, a filter change returns to page 1, ticks survive page changes and the batch bar reports how many sit on other pages, and Export writes every filtered row rather than the visible page.
 15. Either record of a pair can be made live; doing so unlists the other one and logs `DUPLICATE_UNLISTED`.
 16. Batch add skips rows that cannot go live and reports how many were skipped.
 17. Export writes one row per vendor record with its id, live state and duplicate marker.
@@ -515,4 +526,4 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 
 ---
 
-*End of document. Version 8.6.0, 2026-11-30.*
+*End of document. Version 8.7.0, 2026-11-30.*

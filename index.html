@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Location Management Admin Console — Interactive Prototype (v8.6.0)</title>
+<title>Location Management Admin Console — Interactive Prototype (v8.7.0)</title>
 <style>
 .f-hint{font-weight:400;font-size:10px;color:var(--text-tertiary);white-space:nowrap}
 :root{
@@ -545,6 +545,20 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
 .dup-mark{display:inline-flex;align-items:center;gap:3px}
 .dup-x{border:0;background:transparent;color:var(--text-tertiary);cursor:pointer;font-size:12px;line-height:1;padding:0 1px}
 .dup-x:hover{color:var(--color-danger)}
+
+/* v8.7.0 — pager: a footer for the result, not a second toolbar. */
+.pager{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--bg-section);font-size:12px;color:var(--text-secondary)}
+.pager .spacer{flex:1}
+.pg-info{font-size:12px;color:var(--text-tertiary)}
+.pg-size{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-tertiary)}
+.pg-size select{border:1px solid var(--bg-section);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-primary);font-size:12px;padding:3px 6px;cursor:pointer}
+.pg-btn{border:1px solid var(--bg-section);background:var(--bg-card);color:var(--text-secondary);border-radius:var(--radius-sm);padding:5px 10px;font-size:12px;cursor:pointer}
+.pg-btn:hover:not(:disabled){border-color:#CBD5E1;color:var(--text-primary)}
+.pg-btn:disabled{opacity:.45;cursor:default}
+.pg-num{border:1px solid transparent;background:transparent;color:var(--text-secondary);border-radius:var(--radius-sm);min-width:28px;padding:5px 6px;font-size:12px;cursor:pointer;font-family:var(--font-mono)}
+.pg-num:hover{background:var(--bg-hover)}
+.pg-num.active{background:var(--color-primary-light);border-color:var(--color-primary);color:var(--color-primary);font-weight:600}
+.pg-gap{color:var(--text-tertiary);padding:0 2px}
 </style>
 </head>
 <body class="show-phases">
@@ -552,7 +566,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
   <aside class="admin-sidebar">
     <div class="brand">
       <div class="brand-logo">LM</div>
-      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.6.0</div></div>
+      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.7.0</div></div>
     </div>
     <div class="nav-group-label">Locations</div>
     <div class="nav-item active" data-nav="p01" onclick="switchPage(\'p01\')">Vendor Location List</div>
@@ -578,7 +592,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
           <button class="role-btn" id="role-viewer" onclick="setRole('viewer')">Viewer</button>
         </div>
         <div class="user-chip"><span class="avatar" id="user-initials">SL</span><span class="user-meta" id="user-name">Sarah Lin · Location Manager</span></div>
-        <span id="clock" title="Console time (local)" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-tertiary);margin-right:12px;white-space:nowrap"></span><div class="ver-chip" onclick="openVersionModal()"><span class="dot"></span><span id="ver-chip-no">v8.6.0</span></div>
+        <span id="clock" title="Console time (local)" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-tertiary);margin-right:12px;white-space:nowrap"></span><div class="ver-chip" onclick="openVersionModal()"><span class="dot"></span><span id="ver-chip-no">v8.7.0</span></div>
       </div>
     </div>
 
@@ -641,6 +655,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
               <tbody id="v-tbody"></tbody>
             </table>
           </div>
+          <div class="pager" id="v-pager"></div>
         </div>
       </div>
 
@@ -810,7 +825,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
 <button class="walkthrough-btn" onclick="toggleWalkthrough()">Walkthrough Script</button>
 <div class="walkthrough-panel" id="walkthrough">
   <div class="wt-inner">
-<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.6.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
+<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.7.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
     <table class="wt">
       <thead><tr><th>#</th><th>Where</th><th>Do</th><th>What it proves</th></tr></thead>
       <tbody>
@@ -999,6 +1014,9 @@ var I18N_ZH = {
   "HIGH ≥ 80 · MEDIUM 50–79 · LOW is not a duplicate and does not appear here":"HIGH ≥ 80 · MEDIUM 50–79 · LOW 不算重复，不会出现在这里",
   "Unmark duplicate":"解除重复标记",
   "Unmark":"解除",
+  "Rows":"每页",
+  "Prev":"上一页",
+  "Next":"下一页",
   "anchor":"基准",
   "the anchor row — the oldest record in this zip":"基准行 —— 这个邮编下建档最早的那条",
   "duplicate-check score against the anchor row":"与基准行的判重分数（只看 Address Line 1，已剥掉单元号）",
@@ -1482,11 +1500,14 @@ var I18N_BLOCK = {
   "map.rules":"M2 · 只重判发生变更的那个来源 &nbsp;·&nbsp; M3 · 分配新 OC，旧映射进历史 &nbsp;·&nbsp; M4 · 未变更的一方绝不动 &nbsp;·&nbsp; M5 · 没人确认就不落库 &nbsp;·&nbsp; M6 · 两边在同一次推送里都变了 → 进人工",
   "dup.vs":"对比",
   "pull.hint":"标记 → 导出 → 供应商修正 → 再拉一次",
-  "wt.title":"演示脚本 —— v8.6.0（一条记录，一个身份，一张表）",
+  "wt.title":"演示脚本 —— v8.7.0（一条记录，一个身份，一张表）",
 };
 
 /* ---- rules for text that carries a number, an id or a filename ---- */
 var I18N_RULES = [
+  [/^Showing (\d+)–(\d+) of (\d+)$/, "第 $1–$2 条，共 $3 条"],
+  [/^page (\d+) of (\d+)$/, "第 $1 / $2 页"],
+  [/^(\d+) selected · (\d+) on other pages$/, "已选 $1 条 · 其中 $2 条在其他页"],
   [/^(LOC-\d+) stops pointing at (LOC-\d+)\. It keeps its own id and its own values, and the pair goes back to Duplicate Check as a suggestion\.$/, "$1 不再指向 $2；它保留自己的号和自己的值，这一对会回到 Duplicate Check 作为建议重新出现。"],
   [/^Enable state does not change: (LOC-\d+) stays (enabled|disabled), and (LOC-\d+) stays (enabled|disabled)\. Unmarking is a statement about identity, not about visibility\.$/, "启用状态不变：$1 仍为「$2」，$3 仍为「$4」。解除标记只改身份关系，不改可见性。"],
   [/^The pair stays in the history as unmerged — nothing is deleted\.$/, "这一对在历史里记为 unmerged —— 什么都不会被删除。"],
@@ -1560,6 +1581,7 @@ var I18N_RULES = [
 ];
 
 var VER_ZH = {
+  "8.7.0":"<b>列表翻页了，而且「页」不等于「结果」。</b>默认每页 20 条，可选 50 / 100。先排完序再切片，所以按邮编查的第 2 页仍然是「按分数排下来的下二十条」。计数说的是整个结果（<code>33 · page 1 of 2</code>），导出写的是全部命中行而不是看得见的那一页；勾选存在集合里而不是 DOM 里，翻页后选择还在，批量条会说明有多少条在其他页（<code>2 selected · 1 on other pages</code>）。<b>全选</b>只选当前页。",
   "8.6.0":"<b>分数只看地址，标记可以撤。</b>以前五个字段投票 —— 地址 40 · 邮编 25 · 州 15 · 城市 10 · 名称 10 —— 在同一个邮编里等于白送 50 分，MEDIUM 于是被邻居填满；<code>1201 Avenue J</code> 和 <code>1801 Ocean Avenue</code> 因为都有 AVENUE 就读了 58。现在分数就是 <b>Address Line 1，满分 100</b>：先剥单元号（<code>Ste 2</code> 不会再让一个确定的重复掉 17 分），再把门牌和街道分开判，各 50。邮编 / 州 / 城市 / 名称退成<b>范围</b>，不再当证据。另外，只能打不能撤的标记是单向门，所以 <code>duplicate of</code> 上加了<b>解除</b>：只清指针，号、值、启用状态一律不动。",
   "8.5.0":"<b>配对队列有了自己的一页。</b>已标记的重复是记录上的事实；<i>疑似</i>重复是配对上的事实 —— 两样东西挤在记录表里，表就同时装着两种对象。现在 Quality 下有独立的 <b>Duplicate Check</b>：按 <b>Province / City / Duplicate level</b> 过滤（HIGH / MEDIUM，LOW 按定义就不是重复），结果是原来那块面板 —— 先城市、再「有配对的邮编」一个标签、三条以上合成一张卡、MEDIUM 折叠。记录表的 Duplicates 筛选退回 <i>Duplicated records</i> / <i>No duplicate</i>。",
   "8.4.0":"<b>留下这家店，就等于启用这家店。</b>`Mark as duplicate` 以前把保留方原样放着 —— 于是当在线的那条正好是被弃的一条时，运营刚定完「这家店是哪条记录」，店反而从 eBay 掉了。现在确认动作会**启用保留方**并发布它的当前值，闸门和开关是同一个：供应商报 <b>inactive</b> 的、数据库里被 block 的不会发布，弹框在点击前就写明。弹框还会按当前选中的记录写清结果，单选不再是盲选。",
@@ -1749,8 +1771,9 @@ function intakeOf(i){ return (LANG === 'zh' && INTAKE_ZH[i.vid]) ? INTAKE_ZH[i.v
 </script>
 <script>
 /* ============ v3 model ============ */
-var APP_VERSION='8.6.0';
+var APP_VERSION='8.7.0';
 var VERSIONS=[
+ {v:'8.7.0',type:'minor',date:'2026-11-30',desc:'<b>The list pages, and the page is not the result.</b> Twenty rows by default, 50 or 100 on request. Ranking runs first and the page slices the ranked list, so page 2 of a zip lookup is still the next twenty <i>by score</i>. The count stays about the whole result (<code>33 · page 1 of 2</code>), Export writes every filtered row rather than the visible page, and a tick lives in a set instead of the DOM — changing the page keeps the selection, and the batch bar says how much of it is elsewhere (<code>2 selected · 1 on other pages</code>). <b>Select all</b> means the page you are looking at.'},
  {v:'8.6.0',type:'minor',date:'2026-11-30',desc:'<b>The score is the address, and the marker can be taken back.</b> Five fields used to vote — address 40 · zip 25 · state 15 · city 10 · name 10 — which inside one zip handed every pair 50 free points, so MEDIUM filled with neighbours; <code>1201 Avenue J</code> and <code>1801 Ocean Avenue</code> scored 58 for sharing the word AVENUE. The score is now <b>Address Line 1 alone, out of 100</b>: the unit is stripped first (<code>Ste 2</code> no longer costs a certain duplicate 17 points), then the door and the street are judged separately, 50 each. Zip, province, city and name became the <b>scope</b>, not the evidence. And because a marker that can only be set is a one-way door, <code>duplicate of</code> now carries an <b>unmark</b> control — it clears the pointer and touches nothing else: no id, no value, no Enable state.'},
  {v:'8.5.0',type:'minor',date:'2026-11-27',desc:'<b>The pair queue got its own page.</b> A marked duplicate is a fact about a record; a <i>suspected</i> one is a fact about a pair, and the record list was carrying both. <b>Duplicate Check</b> now lives under Quality: filter by <b>Province</b>, <b>City</b> and <b>Duplicate level</b> (HIGH / MEDIUM — LOW is not a duplicate by definition), and the result is the same board as before — cities first, one tab per zip that has a pair, groups of three or more on one card, MEDIUM folded. The list\'s Duplicates filter is back to <i>Duplicated records</i> / <i>No duplicate</i>.'},
  {v:'8.4.0',type:'minor',date:'2026-11-27',desc:'<b>Keeping the store is enabling the store.</b> `Mark as duplicate` used to leave the keeper exactly as it was — so when the live record happened to be the one being dropped, the store went off eBay at the moment a person decided which record represented it. The confirmation now <b>enables the keeper</b> and publishes its current values, through the same gate as the switch: a record the provider calls <b>inactive</b>, or one blocked in the database, is not published and the dialog says so before the click. The dialog also names the outcome for whichever record is selected, so the radio is not a leap of faith.'},
@@ -2475,7 +2498,7 @@ function vendorFilters(skipSource,skipGeo,skipCity,skipDup){
 function applyVendorFilters0(){
   updateTermHint('v-f-id',false);updateTermHint('v-f-name',true);
 }
-function applyVendorFilters(){applyVendorFilters0();renderVendor();}
+function applyVendorFilters(){applyVendorFilters0();VPAGE=1;renderVendor();}
 /* v3.12.0 — province, then city. Both are derived from the rows the *other*
    filters left, so a count never lies about what clicking it would return. */
 /* a city means nothing without its province: if both are set, the city list is
@@ -2566,6 +2589,7 @@ function renderDupFilter(){
   syncFacet('v-f-dup');
 }
 function resetVendorFilters(){
+  VPAGE=1;VSELECT={};
   ['v-f-id','v-f-name','v-f-zip'].forEach(function(i){var el=document.getElementById(i);if(el)el.value='';});
   applyVendorFilters0();
   ['v-f-prov','v-f-city','v-f-source','v-f-status','v-f-live','v-f-change','v-f-dup','v-f-sweeper','v-f-issues'].forEach(function(i){setFacet(i,[]);});
@@ -2941,14 +2965,14 @@ function renderVendor(){
   enforcePendingOffList();
   var rows=vendorFilters();
   /* v8.1.0 — a zip lookup is a hunt for a duplicate, so the rows are ranked by the
-     duplicate check's own score against one anchor: address 40 · zip 25 · state 15 ·
-     city 10 · name 10 on adjacent character pairs. Same number the pair modal prints,
-     so "why is this row first" has one answer everywhere in the console.
+     duplicate check's own score against one anchor: Address Line 1 only, out of 100
+     (v8.6.0). Same number the pair modal prints, so "why is this row first" has one
+     answer everywhere in the console.
      The anchor is the OLDEST record in the result — the one every later record could be
      a duplicate of — not whichever row happens to sort first. That matters: with rows[0]
      as the base, adding a province filter moved the base and the whole list re-ordered,
-     which looks like the data changed. Same zip means the 25 zip points are constant,
-     so the ranking is carried by address, name and the odd city mismatch.
+     which looks like the data changed. The score ignores the zip, so every row is
+     ranked on its street line and nothing else.
      Name only breaks ties, then the id, so the order is total. */
   var zt=termTokens(val('v-f-zip'));
   ZIP_SCORE={}; ZIP_ANCHOR=null;
@@ -2969,10 +2993,19 @@ function renderVendor(){
     });
   }
   rows=orderRows(rows);
-  document.getElementById('v-tbody').innerHTML=rows.map(function(v){
+  /* v8.7.0 — page the ordered rows: the ranking is a property of the whole result, so
+     it is computed first and sliced after. Paging a top-20 of an unordered set would
+     make "the most similar record" meaningless on page 2. */
+  var total=rows.length;
+  var pages=Math.max(1,Math.ceil(total/VSIZE));
+  if(VPAGE>pages)VPAGE=pages;
+  var start=(VPAGE-1)*VSIZE;
+  var pageRows=rows.slice(start,start+VSIZE);
+  VPAGE_IDS=pageRows.map(function(v){return v.id;});
+  document.getElementById('v-tbody').innerHTML=pageRows.map(function(v){
     var oi=issuesOfVendor(v.id).filter(function(i){return i.status!=='fixed';});
     return '<tr>'
-      +'<td><input type="checkbox" class="v-chk" data-vid="'+esc(v.id)+'" onchange="updateVendorBatch()"></td>'
+      +'<td><input type="checkbox" class="v-chk" data-vid="'+esc(v.id)+'"'+(VSELECT[v.id]?' checked':'')+' onchange="toggleVendorSel(\''+esc(v.id)+'\',this.checked)"></td>'
       +'<td><span class="mono link" onclick="openVendorDetail(\''+v.id+'\')">'+esc(v.id)+'</span>'+syncInline(v)+'</td>'
       +'<td>'+esc(v.name)+'</td>'
       +'<td>'+esc(v.addr1||'—')+(v.addr2?' <span style="color:var(--text-tertiary)">'+esc(v.addr2)+'</span>':'')
@@ -3002,7 +3035,9 @@ function renderVendor(){
   renderDupFilter();
   var meta=document.getElementById('v-result-meta');
   meta.innerHTML=esc(tr(rows.length+' vendor location(s)'))
+    +(pages>1?' · <span class="sort-note">'+esc(tr('page '+VPAGE+' of '+pages))+'</span>':'')
     +(ZIP_ANCHOR?' · <span class="sort-note">'+esc(tr('text score · anchor '+ZIP_ANCHOR.id))+'</span>':'');
+  renderPager(total,pages,start,pageRows.length);
   var pn=document.getElementById('v-pull-note'); if(pn)pn.innerHTML=pullNote();
   renderGeoFilters('v');renderSourceFilter('v');
   updateVendorBatch();
@@ -3010,25 +3045,70 @@ function renderVendor(){
 }
 
 /* ---------- selection, apply, whitelist, duplicate ---------- */
-function selectedVendors(){
-  return Array.prototype.map.call(document.querySelectorAll('.v-chk:checked'),function(b){
-    return VENDORS.filter(function(v){return v.id===b.getAttribute('data-vid');})[0];
-  }).filter(Boolean);
+/* v8.7.0 — the pager is part of the result, not of the table: it prints what the
+   current filter returned and how much of it is on screen. The page number lives in
+   VPAGE, so a filter change resets to 1 while a re-render (a toggle, a batch) keeps it. */
+function renderPager(total,pages,start,count){
+  var el=document.getElementById('v-pager'); if(!el)return;
+  if(!total){el.innerHTML='';return;}
+  var win=[];
+  for(var i=1;i<=pages;i++){
+    if(i===1||i===pages||Math.abs(i-VPAGE)<=2)win.push(i);
+  }
+  var parts=[],prev=0;
+  win.forEach(function(n){
+    if(prev&&n-prev>1)parts.push('<span class="pg-gap">…</span>');
+    parts.push('<button class="pg-num'+(n===VPAGE?' active':'')+'" onclick="goPage('+n+')">'+n+'</button>');
+    prev=n;
+  });
+  el.innerHTML='<span class="pg-info">'+esc(tr('Showing '+(start+1)+'–'+(start+count)+' of '+total))+'</span>'
+    +'<span class="spacer"></span>'
+    +'<label class="pg-size">'+esc(tr('Rows'))+' <select onchange="setPageSize(this.value)">'
+      +[20,50,100].map(function(n){return '<option value="'+n+'"'+(n===VSIZE?' selected':'')+'>'+n+'</option>';}).join('')
+    +'</select></label>'
+    +'<button class="pg-btn" onclick="goPage('+Math.max(1,VPAGE-1)+')"'+(VPAGE<=1?' disabled':'')+'>'+esc(tr('Prev'))+'</button>'
+    +parts.join('')
+    +'<button class="pg-btn" onclick="goPage('+Math.min(pages,VPAGE+1)+')"'+(VPAGE>=pages?' disabled':'')+'>'+esc(tr('Next'))+'</button>';
 }
-function toggleAllVendors(on){
-  Array.prototype.forEach.call(document.querySelectorAll('.v-chk'),function(b){b.checked=!!on;});
+function goPage(n){VPAGE=Math.max(1,n);renderVendor();}
+function setPageSize(n){VSIZE=parseInt(n,10)||20;VPAGE=1;renderVendor();}
+/* v8.7.0 — the list is paged, and a selection outlives the page it was made on:
+   ticking a row on page 1 and then running a batch on page 2 has to work, otherwise
+   "select, then act" only works inside one screenful. */
+var VPAGE=1, VSIZE=20, VSELECT={}, VPAGE_IDS=[];
+function toggleVendorSel(id,on){
+  if(on)VSELECT[id]=1; else delete VSELECT[id];
   updateVendorBatch();
 }
+function selectedVendors(){
+  return Object.keys(VSELECT).map(findVendor).filter(Boolean);
+}
+function toggleAllVendors(on){
+  /* "all" means all on the page you are looking at — selecting 33 rows you cannot see
+     is not a selection anybody can verify */
+  VPAGE_IDS.forEach(function(id){ if(on)VSELECT[id]=1; else delete VSELECT[id]; });
+  renderVendor();
+}
 function clearVendorSelection(){
-  Array.prototype.forEach.call(document.querySelectorAll('.v-chk'),function(b){b.checked=false;});
-  var all=document.getElementById('v-chk-all'); if(all)all.checked=false;
+  VSELECT={};
+  var all=document.getElementById('v-chk-all'); if(all){all.checked=false;all.indeterminate=false;}
   updateVendorBatch();
 }
 function updateVendorBatch(){
   var sel=selectedVendors(), n=sel.length;
   var bar=document.getElementById('v-batch-bar');
   if(bar)bar.style.display=n?'flex':'none';
-  var sc=document.getElementById('v-sel-count'); if(sc)sc.textContent=n+' selected';
+  var all=document.getElementById('v-chk-all');
+  if(all){
+    var onPage=VPAGE_IDS.filter(function(id){return VSELECT[id];}).length;
+    all.checked=VPAGE_IDS.length>0&&onPage===VPAGE_IDS.length;
+    all.indeterminate=onPage>0&&onPage<VPAGE_IDS.length;
+  }
+  var sc=document.getElementById('v-sel-count');
+  if(sc){
+    var others=n-VPAGE_IDS.filter(function(id){return VSELECT[id];}).length;
+    sc.textContent=n+' selected'+(others>0?' · '+others+' on other pages':'');
+  }
   var dupBtn=document.getElementById('btn-mark-dup');
   if(dupBtn){
     /* v8.3.0 — a group may be two, three or more; the dialog changes shape, the
