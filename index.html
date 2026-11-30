@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Location Management Admin Console — Interactive Prototype (v8.5.0)</title>
+<title>Location Management Admin Console — Interactive Prototype (v8.6.0)</title>
 <style>
 .f-hint{font-weight:400;font-size:10px;color:var(--text-tertiary);white-space:nowrap}
 :root{
@@ -539,6 +539,12 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
 .dc-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--bg-section)}
 .dc-legend{font-size:11px;color:var(--text-tertiary);white-space:nowrap}
 @media (max-width:1100px){ .filter-grid-3{grid-template-columns:1fr 1fr} .dc-legend{display:none} }
+
+/* v8.6.0 — the duplicate marker carries its own undo: a small cross inside the badge,
+   sitting where the eye already is, instead of a separate column or an edit mode. */
+.dup-mark{display:inline-flex;align-items:center;gap:3px}
+.dup-x{border:0;background:transparent;color:var(--text-tertiary);cursor:pointer;font-size:12px;line-height:1;padding:0 1px}
+.dup-x:hover{color:var(--color-danger)}
 </style>
 </head>
 <body class="show-phases">
@@ -546,7 +552,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
   <aside class="admin-sidebar">
     <div class="brand">
       <div class="brand-logo">LM</div>
-      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.5.0</div></div>
+      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.6.0</div></div>
     </div>
     <div class="nav-group-label">Locations</div>
     <div class="nav-item active" data-nav="p01" onclick="switchPage(\'p01\')">Vendor Location List</div>
@@ -572,7 +578,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
           <button class="role-btn" id="role-viewer" onclick="setRole('viewer')">Viewer</button>
         </div>
         <div class="user-chip"><span class="avatar" id="user-initials">SL</span><span class="user-meta" id="user-name">Sarah Lin · Location Manager</span></div>
-        <span id="clock" title="Console time (local)" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-tertiary);margin-right:12px;white-space:nowrap"></span><div class="ver-chip" onclick="openVersionModal()"><span class="dot"></span><span id="ver-chip-no">v8.5.0</span></div>
+        <span id="clock" title="Console time (local)" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-tertiary);margin-right:12px;white-space:nowrap"></span><div class="ver-chip" onclick="openVersionModal()"><span class="dot"></span><span id="ver-chip-no">v8.6.0</span></div>
       </div>
     </div>
 
@@ -746,6 +752,17 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
   </div>
 </div>
 
+<div class="modal-mask" id="modal-unmark">
+  <div class="modal" style="width:560px">
+    <div class="modal-header">Unmark duplicate<span class="close" onclick="closeModal('modal-unmark')">✕</span></div>
+    <div class="modal-body" id="unmark-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-unmark')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmUnmark()">Unmark</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-mask" id="modal-batch">
   <div class="modal" style="width:560px">
     <div class="modal-header">Batch action<span class="close" onclick="closeModal('modal-batch')">✕</span></div>
@@ -793,7 +810,7 @@ body.show-phases .f-label[data-phase="2"]::after{border-color:#FDBA74;background
 <button class="walkthrough-btn" onclick="toggleWalkthrough()">Walkthrough Script</button>
 <div class="walkthrough-panel" id="walkthrough">
   <div class="wt-inner">
-<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.5.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
+<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.6.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
     <table class="wt">
       <thead><tr><th>#</th><th>Where</th><th>Do</th><th>What it proves</th></tr></thead>
       <tbody>
@@ -870,7 +887,8 @@ var VENDORS=[
   [['LOC-12208','Eighth Ave Postal','700 8th Ave','New York','NY','10036',40.759500,-73.989900],
    ['LOC-12209','Eighth Ave Shipping','704 8th Ave','New York','NY','10036',40.759600,-73.989800],
    ['LOC-12210','Kensington Mailbox','501 Church Ave','Brooklyn','NY','11218',40.644800,-73.979200],
-   ['LOC-12211','Kensington Postal Plus','505 Church Ave','Brooklyn','NY','11218',40.644900,-73.979100]
+   ['LOC-12211','Kensington Postal Plus','505 Church Ave','Brooklyn','NY','11218',40.644900,-73.979100],
+   ['LOC-12212','Avenue I Shipping','2950 Avenue I','Brooklyn','NY','11210',40.627900,-73.946900]
   ].forEach(function(r){
     VENDORS.push({id:r[0],name:r[1],provider:'PUDO Inc',sweeper:'PUDO Inc',type:'PUDOpoint',typeId:1,
       ref:'dealerNo '+r[0].slice(4),addr1:r[2],addr2:'',city:r[3],state:r[4],country:'United States',
@@ -952,6 +970,7 @@ var I18N_ZH = {
   "No city selected — pick one. Suspected pairs are reviewed one city at a time, which is what keeps this board short.":"还没选城市 —— 先选一个。疑似重复一次只看一个城市，这块面板才不会又变成一堵墙。",
   "same street, same zip — read these first":"同一条街、同一个邮编 —— 先看这些",
   "weak leads":"弱线索",
+  "same street, a different door number":"同一条街、不同门牌",
   "Mark as duplicate":"标记为重复",
   "records":"条记录",
   "pairs":"组配对",
@@ -978,9 +997,11 @@ var I18N_ZH = {
   "No pair at this level in this scope.":"这个范围、这个等级下没有配对。",
   "Widen the province or city, or add MEDIUM back.":"放宽省份或城市，或者把 MEDIUM 加回来。",
   "HIGH ≥ 80 · MEDIUM 50–79 · LOW is not a duplicate and does not appear here":"HIGH ≥ 80 · MEDIUM 50–79 · LOW 不算重复，不会出现在这里",
+  "Unmark duplicate":"解除重复标记",
+  "Unmark":"解除",
   "anchor":"基准",
   "the anchor row — the oldest record in this zip":"基准行 —— 这个邮编下建档最早的那条",
-  "duplicate-check score against the anchor row":"与基准行的判重分数（地址 40 · 邮编 25 · 州 15 · 城市 10 · 名称 10）",
+  "duplicate-check score against the anchor row":"与基准行的判重分数（只看 Address Line 1，已剥掉单元号）",
 
   /* ---- shell ---- */
   "Locations":"门店",
@@ -1461,11 +1482,14 @@ var I18N_BLOCK = {
   "map.rules":"M2 · 只重判发生变更的那个来源 &nbsp;·&nbsp; M3 · 分配新 OC，旧映射进历史 &nbsp;·&nbsp; M4 · 未变更的一方绝不动 &nbsp;·&nbsp; M5 · 没人确认就不落库 &nbsp;·&nbsp; M6 · 两边在同一次推送里都变了 → 进人工",
   "dup.vs":"对比",
   "pull.hint":"标记 → 导出 → 供应商修正 → 再拉一次",
-  "wt.title":"演示脚本 —— v8.5.0（一条记录，一个身份，一张表）",
+  "wt.title":"演示脚本 —— v8.6.0（一条记录，一个身份，一张表）",
 };
 
 /* ---- rules for text that carries a number, an id or a filename ---- */
 var I18N_RULES = [
+  [/^(LOC-\d+) stops pointing at (LOC-\d+)\. It keeps its own id and its own values, and the pair goes back to Duplicate Check as a suggestion\.$/, "$1 不再指向 $2；它保留自己的号和自己的值，这一对会回到 Duplicate Check 作为建议重新出现。"],
+  [/^Enable state does not change: (LOC-\d+) stays (enabled|disabled), and (LOC-\d+) stays (enabled|disabled)\. Unmarking is a statement about identity, not about visibility\.$/, "启用状态不变：$1 仍为「$2」，$3 仍为「$4」。解除标记只改身份关系，不改可见性。"],
+  [/^The pair stays in the history as unmerged — nothing is deleted\.$/, "这一对在历史里记为 unmerged —— 什么都不会被删除。"],
   [/^These (\d+) are one store$/, "这 $1 条是同一家店"],
   [/^Mark (\d+) as one store$/, "标记 $1 条为同一家店"],
   [/^Suspected duplicates · (\d+)$/, "疑似重复 · $1"],
@@ -1536,6 +1560,7 @@ var I18N_RULES = [
 ];
 
 var VER_ZH = {
+  "8.6.0":"<b>分数只看地址，标记可以撤。</b>以前五个字段投票 —— 地址 40 · 邮编 25 · 州 15 · 城市 10 · 名称 10 —— 在同一个邮编里等于白送 50 分，MEDIUM 于是被邻居填满；<code>1201 Avenue J</code> 和 <code>1801 Ocean Avenue</code> 因为都有 AVENUE 就读了 58。现在分数就是 <b>Address Line 1，满分 100</b>：先剥单元号（<code>Ste 2</code> 不会再让一个确定的重复掉 17 分），再把门牌和街道分开判，各 50。邮编 / 州 / 城市 / 名称退成<b>范围</b>，不再当证据。另外，只能打不能撤的标记是单向门，所以 <code>duplicate of</code> 上加了<b>解除</b>：只清指针，号、值、启用状态一律不动。",
   "8.5.0":"<b>配对队列有了自己的一页。</b>已标记的重复是记录上的事实；<i>疑似</i>重复是配对上的事实 —— 两样东西挤在记录表里，表就同时装着两种对象。现在 Quality 下有独立的 <b>Duplicate Check</b>：按 <b>Province / City / Duplicate level</b> 过滤（HIGH / MEDIUM，LOW 按定义就不是重复），结果是原来那块面板 —— 先城市、再「有配对的邮编」一个标签、三条以上合成一张卡、MEDIUM 折叠。记录表的 Duplicates 筛选退回 <i>Duplicated records</i> / <i>No duplicate</i>。",
   "8.4.0":"<b>留下这家店，就等于启用这家店。</b>`Mark as duplicate` 以前把保留方原样放着 —— 于是当在线的那条正好是被弃的一条时，运营刚定完「这家店是哪条记录」，店反而从 eBay 掉了。现在确认动作会**启用保留方**并发布它的当前值，闸门和开关是同一个：供应商报 <b>inactive</b> 的、数据库里被 block 的不会发布，弹框在点击前就写明。弹框还会按当前选中的记录写清结果，单选不再是盲选。",
   "8.3.1":"<b>开关读作 Enable / Disable，不再是 Live / Not live。</b>旧的那对词描述的是一种运营并不掌握的状态：控制台手里是一个开关，eBay 手里是可见性。现在行、列、筛选、两个判重弹框和导出 CSV 用同一套词 —— 这条记录在给 eBay 供数就是 <b>Enable</b>，不在供数就是 <b>Disable</b>。供应商关掉的店也显示同一个 <b>Disable</b>，只是置灰：读起来是「同一个开关，只是不能按」，而不是另一种状态。",
@@ -1724,8 +1749,9 @@ function intakeOf(i){ return (LANG === 'zh' && INTAKE_ZH[i.vid]) ? INTAKE_ZH[i.v
 </script>
 <script>
 /* ============ v3 model ============ */
-var APP_VERSION='8.5.0';
+var APP_VERSION='8.6.0';
 var VERSIONS=[
+ {v:'8.6.0',type:'minor',date:'2026-11-30',desc:'<b>The score is the address, and the marker can be taken back.</b> Five fields used to vote — address 40 · zip 25 · state 15 · city 10 · name 10 — which inside one zip handed every pair 50 free points, so MEDIUM filled with neighbours; <code>1201 Avenue J</code> and <code>1801 Ocean Avenue</code> scored 58 for sharing the word AVENUE. The score is now <b>Address Line 1 alone, out of 100</b>: the unit is stripped first (<code>Ste 2</code> no longer costs a certain duplicate 17 points), then the door and the street are judged separately, 50 each. Zip, province, city and name became the <b>scope</b>, not the evidence. And because a marker that can only be set is a one-way door, <code>duplicate of</code> now carries an <b>unmark</b> control — it clears the pointer and touches nothing else: no id, no value, no Enable state.'},
  {v:'8.5.0',type:'minor',date:'2026-11-27',desc:'<b>The pair queue got its own page.</b> A marked duplicate is a fact about a record; a <i>suspected</i> one is a fact about a pair, and the record list was carrying both. <b>Duplicate Check</b> now lives under Quality: filter by <b>Province</b>, <b>City</b> and <b>Duplicate level</b> (HIGH / MEDIUM — LOW is not a duplicate by definition), and the result is the same board as before — cities first, one tab per zip that has a pair, groups of three or more on one card, MEDIUM folded. The list\'s Duplicates filter is back to <i>Duplicated records</i> / <i>No duplicate</i>.'},
  {v:'8.4.0',type:'minor',date:'2026-11-27',desc:'<b>Keeping the store is enabling the store.</b> `Mark as duplicate` used to leave the keeper exactly as it was — so when the live record happened to be the one being dropped, the store went off eBay at the moment a person decided which record represented it. The confirmation now <b>enables the keeper</b> and publishes its current values, through the same gate as the switch: a record the provider calls <b>inactive</b>, or one blocked in the database, is not published and the dialog says so before the click. The dialog also names the outcome for whichever record is selected, so the radio is not a leap of faith.'},
  {v:'8.3.1',type:'patch',date:'2026-11-27',desc:'<b>The switch says Enable / Disable, not Live / Not live.</b> The old pair described a state the operator does not hold: the console holds a switch, eBay holds the visibility. Now the row, its column, the filter, both duplicate dialogs and the CSV export use one vocabulary — <b>Enable</b> when the record is supplying eBay, <b>Disable</b> when it is not. A store the provider closed shows the same <b>Disable</b>, greyed out, so it reads as one control that cannot be used rather than a different state.'},
@@ -2728,7 +2754,7 @@ function suspectPairs(rows){
     var d=judge(stOf(a),stOf(b));
     if(d.label==='LOW')continue;
     out.push({a:a,b:b,score:d.score,label:d.label,dist:d.dist,
-      city:a.city||'—',zip:zip5(a.postal)||'—'});
+      city:a.city||'—',zip:zip5(a.postal)||'—',zipB:zip5(b.postal)||'—'});
   }
   return out.sort(function(x,y){return y.score-x.score||String(x.a.id).localeCompare(String(y.a.id));});
 }
@@ -2837,7 +2863,7 @@ function dupBoardHTML(pairs,opt){
     +(highCount?'<div class="sus-sec"><b>HIGH</b><span>'+tr('same street, same zip — read these first')+'</span></div>'
        +multi.map(suspectClusterCard).join('')+duos.map(suspectPairCard).join(''):'')
     +(mid.length?'<details class="sus-more"'+(highCount?'':' open')+'><summary><b>MEDIUM</b> · '+mid.length
-       +(highCount?(' '+tr('weak leads')+' — address overlap, likely different shops'):(' '+tr('pairs')))
+       +(highCount?(' '+tr('weak leads')+' — '+tr('same street, a different door number')):(' '+tr('pairs')))
        +'</summary>'+mid.map(suspectPairCard).join('')+'</details>':'')
     +'</div>';
 }
@@ -2935,6 +2961,8 @@ function renderVendor(){
     var base=stOf(ZIP_ANCHOR);
     rows.forEach(function(v){ZIP_SCORE[v.id]=textScore(stOf(v), base);});
     rows.sort(function(a,b){
+      if(a.id===ZIP_ANCHOR.id)return -1;
+      if(b.id===ZIP_ANCHOR.id)return 1;
       var d=ZIP_SCORE[b.id]-ZIP_SCORE[a.id];
       if(d)return d;
       return String(a.id).localeCompare(String(b.id));
@@ -2963,7 +2991,8 @@ function renderVendor(){
       +'<td>'+liveSwitch(v)+'</td>'
       +'<td>'+(function(){
           var dp=v.duplicateOf||(dupOf(v.id)||{}).locA;
-          return dp?'<span class="badge badge-gray" style="font-size:9.5px" title="marked as a duplicate of '+esc(dp)+'">duplicate of '+esc(dp)+'</span>'
+          return dp?'<span class="badge badge-gray dup-mark" style="font-size:9.5px" title="marked as a duplicate of '+esc(dp)+'">duplicate of '+esc(dp)
+              +'<button class="dup-x" title="Unmark — this record stops being a duplicate" onclick="openUnmark(\''+esc(v.id)+'\')">×</button></span>'
             :'<span style="color:var(--text-tertiary)">—</span>';
         })()+'</td>'
       +'<td>'+(oi.length?'<span class="pending-badge" onclick="openIssuesFor(\''+v.id+'\')">'+oi.length+' flagged</span>':'<span style="color:var(--text-tertiary)">—</span>')+'</td>'
@@ -3160,6 +3189,35 @@ function confirmDup(){
     : dropped.length+' records now point at '+keep.id+' — ids untouched')
     +(enabledHere?' · '+keep.id+' is now enabled':''));
 }
+/* v8.6.0 — a marker that can only be set is a one-way door. Unmarking clears the
+   pointer and nothing else: the record keeps its id, its values and its Enable state,
+   and the pair goes back to Duplicate Check as a suggestion. The keeper's state is
+   never touched either — going dark because someone corrected a link would be a
+   surprise nobody asked for. */
+var unmarkVid=null;
+function openUnmark(vid){
+  var v=findVendor(vid); if(!v||!v.duplicateOf)return;
+  if(!isMgr()){showToast('Permission required','Only the Location Manager can change the duplicate marker','error');return;}
+  var keep=findVendor(v.duplicateOf);
+  unmarkVid=vid;
+  document.getElementById('unmark-body').innerHTML=
+    '<div class="info-line">'+esc(tr(v.id+' stops pointing at '+v.duplicateOf+'. It keeps its own id and its own values, and the pair goes back to Duplicate Check as a suggestion.'))+'</div>'
+    +'<div class="warn-line" style="margin-top:12px">'+esc(tr('Enable state does not change: '+v.id+' stays '+(v.live?'enabled':'disabled')
+      +', and '+(keep?keep.id:v.duplicateOf)+' stays '+(keep&&keep.live?'enabled':'disabled')+'. Unmarking is a statement about identity, not about visibility.'))+'</div>'
+    +'<div class="rc-meta" style="margin-top:10px">'+esc(tr('The pair stays in the history as unmerged — nothing is deleted.'))+'</div>';
+  openModal('modal-unmark');applyLang();
+}
+function confirmUnmark(){
+  var v=unmarkVid?findVendor(unmarkVid):null; if(!v||!v.duplicateOf)return;
+  var keep=v.duplicateOf;
+  v.duplicateOf=null; v.updated=nowStr();
+  DUPLICATES.forEach(function(d){ if(d.locB===v.id&&d.locA===keep&&d.status==='merged')d.status='unmerged'; });
+  log('VENDOR',currentUser.name,'DUPLICATE_UNMARKED',v.id,'duplicate_of',keep,'—','marker cleared; ids and Enable state untouched');
+  closeModal('modal-unmark'); unmarkVid=null;
+  renderVendor();updateBadges();
+  if(document.getElementById('page-pdc').classList.contains('active'))renderDuplicatePage();
+  showToast('Duplicate marker cleared',v.id+' is its own record again — Enable state unchanged');
+}
 function dropLabel(v){return v.id;}
 /* v8.0.0 — the OC list page, the sign-off flow and the OC batch modal are gone:/n   a record is the store, so there is no second object to list, sign off or batch. */
 
@@ -3186,7 +3244,6 @@ var STATE_ABBR = {
   'SOUTH CAROLINA':'SC', 'SOUTH DAKOTA':'SD', TENNESSEE:'TN', TEXAS:'TX', UTAH:'UT', VERMONT:'VT',
   VIRGINIA:'VA', WASHINGTON:'WA', 'WEST VIRGINIA':'WV', WISCONSIN:'WI', WYOMING:'WY'
 };
-var W_ADDR = 40, W_NAME = 10, W_ZIP = 25, W_STATE = 15, W_CITY = 10;
 var HIGH_AT = 80, MID_AT = 50;
 var TRIGGER_FIELDS = ['addr1', 'name', 'city', 'state', 'postal', 'lat', 'lng'];
 
@@ -3199,11 +3256,21 @@ function stAbbr(s) {
   var k = nrm(s).replace(/\s+/g, ' ');
   return STATE_ABBR[k] || k;
 }
-/* the five judged fields, in the shape the scorer works on */
+/* v8.6.0 — the unit is not part of the storefront. "2918 Avenue I" and "2918 Avenue I
+   Ste 2" are one building; leaving "STE 2" in the string cost the pair 17 points and
+   made a certain duplicate read as a maybe. Everything from the unit marker on is
+   dropped before the address is compared (addr2 already holds it in most feeds). */
+function stripUnit(s){
+  return String(s==null?'':s)
+    .replace(/\s*(?:#|\b(?:STE|SUITE|UNIT|APT|APARTMENT|BLDG|BUILDING|FL|FLOOR|RM|ROOM|DEPT)\b).*$/i,'')
+    .replace(/\s+/g,' ').trim();
+}
+function addrKey(a){return stripUnit(nrm(a));}
+/* what the scorer works on: one address, nothing else */
 function stOf(v) {
   if (!v) return null;
   return {
-    id: v.id, addr: nrm(v.addr1), name: nrm(v.name), city: nrm(v.city),
+    id: v.id, addr: addrKey(v.addr1), name: nrm(v.name), city: nrm(v.city),
     state: stAbbr(v.state), zip5: zip5(v.postal),
     lat: typeof v.lat === 'number' ? v.lat : parseFloat(v.lat),
     lng: typeof v.lng === 'number' ? v.lng : parseFloat(v.lng),
@@ -3241,18 +3308,24 @@ function sim(a, b) {
   }
   return (2 * hit) / (A.length + B.length);
 }
+/* v8.6.0 — the score is the street line and nothing else, but not as one string:
+   "1201 AVENUE J" and "1801 OCEAN AVENUE" share the word AVENUE and would score 58 on
+   raw Dice, which is why a plain whole-string score fills MEDIUM with neighbours. So the
+   line is split into a house number and a street, and the two are judged separately:
+   the door decides 50 points, the street name the other 50. */
+function splitAddr(s){
+  var m=String(s||'').match(/^(\d+[A-Z]?(?:-\d+)?)\s+(.*)$/);
+  return m?{num:m[1],street:m[2]}:{num:'',street:String(s||'')};
+}
 function textScore(a, b) {
   if (!a || !b) return 0;
-  /* v5.1.0 — Zip5 is worth 25, not a gate. It used to zero the whole channel, which
-     was survivable only while coordinates could rescue a cross-zip pair. With
-     coordinates out, a same-address pair across two zips would score 0 and then be
-     auto-minted as two separate locations — exactly the split we are trying to avoid. */
-  var s = (a.zip5 && a.zip5 === b.zip5) ? W_ZIP : 0;
-  s += W_ADDR * sim(a.addr, b.addr);
-  s += W_NAME * sim(a.name, b.name);
-  s += W_STATE * sim(a.state, b.state);
-  s += W_CITY * sim(a.city, b.city);
-  return Math.round(s);
+  var A=splitAddr(a.addr), B=splitAddr(b.addr);
+  var street=sim(A.street,B.street);
+  if(!A.num||!B.num)return Math.round(90*sim(a.addr,b.addr));
+  var d=Math.abs(parseInt(A.num,10)-parseInt(B.num,10));
+  var sameStreet=street>=0.95;
+  var door=(A.num===B.num)?1:(sameStreet&&d<=10?0.85:(sameStreet?0.4:0));
+  return Math.round(100*(0.5*door+0.5*street));
 }
 function distM(a, b) {
   if (!a || !b) return null;
@@ -3271,19 +3344,13 @@ function distM(a, b) {
    A label is a queue position, not a decision: HIGH is reviewed first, and the
    only mints without a person are "no candidates" and "every pair is LOW". */
 function judge(a, b) {
+  /* Distance is printed beside the pair and read by a person; it never scores. Zip,
+     state and city no longer score either — they are the *scope* (which zip to look
+     at), not the evidence. Two labels fall out of one number: the street line. */
   var s = textScore(a, b), d = distM(a, b);
-  /* v5.1.0 — distance is displayed beside the pair and read by a person. It never
-     scores, never creates a candidate, never moves a label, never gates a mint.
-     Geography is the price of entry, not evidence: Zip5 + state + city is worth 50
-     points before a single character of the address matches, so a score alone cannot
-     tell "same block" from "same shop". Before a pair may enter MEDIUM the address
-     itself has to look alike: 50% of its adjacent pairs in common. Name alone is not
-     enough — "POSTAL ANNEX" is a franchise, and identical names across the city are
-     the second-biggest source of false pairs. */
-  var signal = W_ADDR * sim(a.addr, b.addr) >= W_ADDR * 0.5;
-  if (s >= HIGH_AT) return { score: s, dist: d, label: 'HIGH', conf: 95, why: 'text' };
-  if (s >= MID_AT && signal) return { score: s, dist: d, label: 'MEDIUM', conf: 70, why: 'text' };
-  return { score: s, dist: d, label: 'LOW', conf: 0, why: signal ? 'weak' : 'geo-only' };
+  if (s >= HIGH_AT) return { score: s, dist: d, label: 'HIGH', conf: 95, why: 'address' };
+  if (s >= MID_AT) return { score: s, dist: d, label: 'MEDIUM', conf: 70, why: 'address' };
+  return { score: s, dist: d, label: 'LOW', conf: 0, why: 'address' };
 }
 /* no isCandidate() any more: candidates come from text only. The 100 m candidate
    helper and the <= 30 m promote are both gone as of v5.1.0 — distance is display

@@ -1,6 +1,6 @@
 # Location Management Admin Console — Product Requirements Document
 
-**Version 8.5.0 ｜ 2026-11-27 ｜ Status: draft for review**
+**Version 8.6.0 ｜ 2026-11-30 ｜ Status: draft for review**
 
 Companion files: clickable prototype (`index.html`), Duplicate check v3.0 (rule document), field mapping (v5.1.0, pending update to this model).
 
@@ -181,9 +181,9 @@ There is no Sync column. A record that matches eBay carries no badge at all; onl
 
 Rows are grouped by pair: a store and its duplicate sit on adjacent lines, primary first. Within a group the order is stable. Outside a group, the provider order is preserved.
 
-When a Zipcode filter is active and more than one row matches, the rows are ranked by **the duplicate check's own score against one anchor**, before grouping. The anchor is the **oldest record in the result set** — earliest `created`, tie-broken by id. The score is address 40 · zip 25 · state 15 · city 10 · name 10, computed on adjacent character pairs exactly as the pair modal computes it, and printed on every other row; the anchor carries an `anchor` chip in place of a number.
+When a Zipcode filter is active and more than one row matches, the rows are ranked by **the duplicate check's own score against one anchor**, before grouping. The anchor is the **oldest record in the result set** — earliest `created`, tie-broken by id. The score is the duplicate check's score — Address Line 1 only, out of 100 (8.0) — printed on every other row; the anchor carries an `anchor` chip in place of a number.
 
-Using the duplicate score rather than a bespoke one is the point: *"why is this row first?"* has to have the same answer on the list and in the pair dialog. Inside one zip the 25 zip points are constant, so the order is carried by the street, the name and the occasional city mismatch — which is the evidence a person reads anyway. Name similarity breaks ties, then the id, so the order is total and stable.
+Using the duplicate score rather than a bespoke one is the point: *"why is this row first?"* has to have the same answer on the list and in the pair dialog. Since the score ignores zip, every row in the lookup is ranked on its street line alone — which is the evidence a person reads anyway. Name similarity breaks ties, then the id, so the order is total and stable.
 
 The anchor is deliberately not "the first row". A base that depends on the current sort re-ranks the whole list whenever another filter changes, which reads as if the data moved. The oldest record is fixed, and it is also the row every later record could be a duplicate of. Grouping happens after ranking, so a **marked** duplicate still sits next to its primary.
 
@@ -247,6 +247,19 @@ Batch add follows the same rules per row: an id is minted when missing, the swit
 
 ## 8. Duplicate handling
 
+### 8.0 The score
+
+A pair is scored on **one field**: Address Line 1, out of 100. Before comparing, the unit is cut away (`STE / SUITE / UNIT / APT / BLDG / FL / RM` or `#` and everything after it), then the line splits into a house number and a street — 50 points each:
+
+| Half | Points | Rule |
+|---|---|---|
+| House number | 50 | identical → 1.0; same street and within 10 doors → 0.85; same street but further → 0.4; different street → 0 |
+| Street | 50 | Dice over adjacent character pairs |
+
+Zip, province, city and **name** are not in the score. Geography is the *scope* — which records are compared and which tab you are looking at — and inside one zip it is a constant, so scoring it handed every pair 50 free points and filled MEDIUM with neighbours. `POSTAL ANNEX` is a franchise and a store can be rebranded; a name is not evidence of a location.
+
+Labels: **≥ 80 HIGH**, **50–79 MEDIUM**, below that LOW. LOW means *compared, not alike* — never "not compared". The full rule, with the measurements behind it, is `Deplicate-check v3.2` §6.2.
+
 ### 8.1 The decision
 
 A store may arrive as **two records or three or four**. The decision is the same shape at every size: pick **one record to keep**, and every other record in the group points at it.
@@ -289,6 +302,15 @@ A duplicate is a **record**, not a store. It keeps its own values, its own issue
 | `No duplicate` | the rest |
 
 The filter reads the relationship, not the id.
+
+### 8.5 Unmarking
+
+A marker that can only be set is a one-way door. The `duplicate of` badge carries a small `×`; the keeper carries none, because there is nothing to undo on the primary.
+
+- It clears `duplicate_of` and changes nothing else: the id, the values and the **Enable state** stay exactly as they were, on both records. Unmarking is a statement about identity, not about visibility — a link corrected by hand must never take a store off eBay.
+- The pair is kept as `unmerged` and logged as `DUPLICATE_UNMARKED`. Nothing is deleted.
+- The pair returns to Duplicate Check as a suggestion, with the same score, so it can be decided again.
+- In a group of three, unmarking one member takes only that member out; the keeper and the remaining duplicates still point at it.
 
 ---
 
@@ -357,7 +379,7 @@ Rules:
 - Confirming a pair or a group runs the flow in section 8: one keeper, everyone else points at it, the keeper is enabled.
 - When a city has no pair left, the page says so (`No pair left in this city`) and suggests picking another — it never shows an empty tab.
 - The score is the duplicate check's score, the same number the pair dialog prints.
-- A **cluster card** holds three or more records connected by HIGH pairs. It names the members, the number of pairs inside it and the strongest score, and offers one action — `These N are one store`. MEDIUM links never create a cluster: within one zip, zip + state + city already pay 50 points, so a MEDIUM edge between neighbours would chain a whole neighbourhood into one blob.
+- A **cluster card** holds three or more records connected by HIGH pairs. It names the members, the number of pairs inside it and the strongest score, and offers one action — `These N are one store`. MEDIUM links never create a cluster: a MEDIUM is the same street with a different door number, which is usually a different building, and chaining those would turn a block into one store.
 
 ---
 
@@ -463,6 +485,8 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 23. Three or more records connected by HIGH pairs appear as **one cluster card** with N members and one action; the action opens a picker listing every member, and confirming writes `duplicate_of = keeper` on all the others — never on another duplicate.
 24. Going live on any member of a group unlists every other member, and each unlist is logged with its own id.
 25. Confirming `Mark as duplicate` enables the keeper in the same action — including when the live record was the duplicate, so the store never goes dark. A keeper the provider reports `inactive`, or one blocked in the database, is not enabled, and the dialog states that before the click.
+26. `duplicate of` carries an unmark control; confirming it clears the pointer, leaves both records' ids, values and Enable states untouched, logs `DUPLICATE_UNMARKED`, and the pair returns to Duplicate Check.
+27. The score is Address Line 1 alone: unit numbers are stripped before comparing, name/zip/city/province change nothing, and the same street with a different door number scores lower than the same door.
 
 ---
 
@@ -491,4 +515,4 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 
 ---
 
-*End of document. Version 8.5.0, 2026-11-27.*
+*End of document. Version 8.6.0, 2026-11-30.*
