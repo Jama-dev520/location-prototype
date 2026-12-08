@@ -82,7 +82,7 @@
 | 动作 | 位置 | 效果 |
 |---|---|---|
 | 浏览与筛选 | 表格 | 只读 |
-| 打开记录 | 点 ID | 详情页五个标签：Basic Info / Operations / Hours & Services / Issues / Change History |
+| 打开记录 | 点 ID | 详情页五个标签：Basic Info / Operations / Open Hours / Issues / Change History —— 前四个是一期，历史页与字段级 `changed` 徽章是二期 |
 | 标记数据异常 | 详情页 | 异常记在记录上，不改任何值 |
 | 导出 | `Export CSV` | 按当前筛选结果，一条记录一行 |
 | 拉取供应商数据 | `Refresh from providers` | 载入下一份快照；值被替换，决定不受影响 |
@@ -114,7 +114,7 @@
 8. 批量启停对选中的店生效。
 9. 疑似对在重复检查页判定，判定结果把记录合到同一个店号。
 10. `Export CSV` 按筛选导出；`Refresh from providers` 只替换值，不动决定。
-11. 详情页、五个标签、异常台账与阶段二一致。
+11. 详情页与五个标签在一期就有；一期交付的是那四个读取页与异常台账，历史页和字段级 `changed` 徽章随二期的变更追踪一起到。
 
 ---
 
@@ -177,7 +177,7 @@
 | 上线 | `Enable` 开关 | 把当前值写进 eBay 并翻转开关 |
 | 批量上线 / 下线 | 勾选 → `Add to whitelist & apply` / `Remove from whitelist` | 逐行，提示处理与跳过条数 |
 | 标成同一家店 | 选两条（或多条）→ `Mark as duplicate` | 写 `duplicate_of`；多条时一次选一条保留，其余都指向它；保留方同时被启用；不发号、不合并 |
-| 打开记录 | 点 ID | 详情页，五个标签 |
+| 打开记录 | 点 ID | 详情页；四个标签是一期读取，历史页与 `changed` 徽章是二期 |
 | 标记数据异常 | 详情页 | 不变 |
 | 导出 | `Export CSV` | ID、live、重复标记、QR、异常数 |
 

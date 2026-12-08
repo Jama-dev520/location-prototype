@@ -1,6 +1,6 @@
 # Location Management Admin Console — Product Requirements Document
 
-**Version 8.7.0 ｜ 2026-11-30 ｜ Status: draft for review**
+**Version 8.8.0 ｜ 2026-12-08 ｜ Status: draft for review**
 
 Companion files: clickable prototype (`index.html`), Duplicate check v3.0 (rule document), field mapping (v5.1.0, pending update to this model).
 
@@ -395,22 +395,51 @@ Rules:
 
 ## 11. Record profile
 
-Clicking a Location ID opens the profile. Five tabs: Basic Info, Operations, Hours and Services, Issues, Change History.
+Clicking a Location ID opens the profile. Five tabs, and each one states its phase:
 
-### 11.1 Field-level change
+| Tab | Phase | What it is |
+|---|---|---|
+| Basic Info | 1 | the record as the provider sent it |
+| Operations | 1 | sweeper, cutoff time, time zone, services |
+| Open Hours | 1 | the week, one row per day |
+| Issues | 1 | what is wrong with this record |
+| Change History | 2 | every change ever recorded on it |
 
-In Basic Info, a field that moved since the last snapshot carries a `changed` badge and the previous value:
+**A phase-1 tab can still contain a phase-2 element.** The `changed` badge on a field — and the `was …` line under it — is a *diff against the last snapshot*, not a reading of the record. That comparison loop (baseline, diff, the `Change` column, closing an issue when the value arrives) ships in phase 2, so the badge carries the P2 stamp even though the tab around it is phase 1. With the phase tags switched off, the profile looks like a plain record.
+
+The same split runs through the issue ledger: **flagging an issue is phase 1** — it is the one thing a person may do to provider data (the console never edits a value), and without it the Data Issues page could only show what a machine can see. **Closing an issue automatically when the next sync delivers a valid value is phase 2**, because it depends on the same comparison.
+
+### 11.1 Open Hours
+
+One row per weekday, Monday first, in the order a person checks a week:
 
 ```
-Address        2918 Avenue I   [changed]
-               was 2908 Avenue I
-Postal code    11210           [changed]
-               was 11210-2214
+MON  9:00 am to 7:00 pm
+TUE  9:00 am to 7:00 pm
+...
+SUN  Closed
+```
+
+- **12-hour time** (`9:00 am to 7:00 pm`), because that is how the provider states it and how a customer reads a door sign. `midnight` replaces `23:59`, which is a feed convention rather than a time.
+- **`Closed`** for a day the provider did not give. `Open 24 hours` for a day open around the clock.
+- Two ranges in one day stay two ranges, joined with a comma — a lunch closure is not a data error.
+- Feeds send hours as `["MONDAY","09:00","17:00"]` or as `{day, timeRanges}`. Both are folded into one shape at load, and a day that arrives twice is merged — a weekday can never print twice.
+- When no structured hours arrive, the tab says **`No opening hours from this provider.`** instead of seven `Closed` rows, and shows the provider's free text underneath when there is any. Seven `Closed` rows would be a claim the data does not make.
+- A day open for less than three hours keeps its warning: that is a truncated feed, not a rota.
+- **Services moved out of this tab** and live in Operations, where the rest of the operating facts are. Hours and services are not the same question and were only sharing a tab for want of a better place.
+
+### 11.2 Field-level change (phase 2)
+
+In Basic Info, a field that moved since the last snapshot carries a `changed` badge, the P2 stamp and the previous value:
+
+```
+Phone          8443008533  [changed] [P2]
+               was 8443008500
 ```
 
 Only fields that actually changed are marked. A profile with nothing changed looks like a normal profile.
 
-### 11.2 Change history
+### 11.3 Change history (phase 2)
 
 The history tab lists every entry for the record, newest first, including one row per changed field from the sync run:
 
@@ -419,7 +448,7 @@ The history tab lists every entry for the record, newest first, including one ro
 | 2026-11-25 02:14 | PROVIDER_SYNC | addr1 | 2908 Avenue I | 2918 Avenue I |
 | 2026-11-25 02:14 | PROVIDER_SYNC | postal | 11210-2214 | 11210 |
 
-Operator actions appear in the same timeline: whitelist changes, applied values, duplicate decisions.
+Operator actions appear in the same timeline: enable changes, duplicate decisions, unmarks.
 
 ---
 
@@ -498,6 +527,8 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 25. Confirming `Mark as duplicate` enables the keeper in the same action — including when the live record was the duplicate, so the store never goes dark. A keeper the provider reports `inactive`, or one blocked in the database, is not enabled, and the dialog states that before the click.
 26. `duplicate of` carries an unmark control; confirming it clears the pointer, leaves both records' ids, values and Enable states untouched, logs `DUPLICATE_UNMARKED`, and the pair returns to Duplicate Check.
 27. The score is Address Line 1 alone: unit numbers are stripped before comparing, name/zip/city/province change nothing, and the same street with a different door number scores lower than the same door.
+28. Clicking a vendor location id opens that record's profile. The tab strip carries phases: **Basic Info, Operations, Open Hours, Issues = P1; Change History = P2**. A field-level `changed` badge inside a P1 tab also carries P2, because it is a diff against the last snapshot.
+29. Open Hours prints exactly seven rows, Monday first, as `MON 9:00 am to 7:00 pm` / `SUN Closed` / `Open 24 hours`; no weekday appears twice; a record with no structured hours says so instead of showing seven `Closed` rows; services are found in Operations, not here.
 
 ---
 
@@ -526,4 +557,4 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 
 ---
 
-*End of document. Version 8.7.0, 2026-11-30.*
+*End of document. Version 8.8.0, 2026-12-08.*
