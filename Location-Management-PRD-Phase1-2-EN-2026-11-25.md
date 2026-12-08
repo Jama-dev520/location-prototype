@@ -82,7 +82,7 @@ The page has `Reset` and `Apply Filters` as explicit buttons — filters are not
 | Action | Where | Effect |
 |---|---|---|
 | Browse and filter | the table | read-only |
-| Open a record | click the id | profile with five tabs: Basic Info, Operations, Open Hours, Issues, Change History — the first four are phase 1, the history and any field-level `changed` badge are phase 2 |
+| Open a record | click the id | profile: Basic Info (three groups — the operating facts ride along instead of a tab), Operation Hours, Issues — phase 1; Change History, and any field-level `changed` badge, phase 2 |
 | Flag a data issue | profile | records the issue; no value changes |
 | Export | `Export CSV` | one row per record as filtered |
 | Pull provider data | `Refresh from providers` | loads the next snapshot; values are replaced, decisions are not touched |
@@ -114,7 +114,7 @@ What is **not** on this page: going live, batch enable, and the duplicate decisi
 8. Batch enable and batch disable work over selected stores on the OC list.
 9. A suspected pair is decided on the Duplicate Check page; the decision merges the records onto one store id.
 10. `Export CSV` writes the filtered rows; `Refresh from providers` replaces values and leaves decisions alone.
-11. The profile and its five tabs exist in Phase 1; the four read tabs and the issue ledger are what Phase 1 delivers, while the history tab and the field-level `changed` badge arrive with Phase 2's change tracking.
+11. The profile exists in Phase 1 with three read tabs — Basic Info (store, operating facts, record), Operation Hours and Issues — plus the issue ledger; the history tab and the field-level `changed` badge arrive with Phase 2's change tracking.
 
 ---
 
@@ -177,7 +177,7 @@ Multi-select facets, OR inside a filter, AND between filters; `Reset` clears eve
 | Go live | the `Enable` switch | writes the current values to eBay, flips the switch |
 | Batch go live / take down | select rows → `Add to whitelist & apply` / `Remove from whitelist` | per row, with processed and skipped counts |
 | Mark records as one store | select two or more → `Mark as duplicate` | writes `duplicate_of`; with a group, one keeper is picked and the rest point at it; the keeper is enabled in the same action; nothing is minted or merged |
-| Open a record | click the id | profile; four tabs are phase 1 reads, the history tab and the `changed` badges are phase 2 |
+| Open a record | click the id | profile; the three read tabs are phase 1, the history tab and the `changed` badges are phase 2 |
 | Flag a data issue | profile | unchanged |
 | Export | `Export CSV` | id, live, duplicate marker, QR, issue count |
 

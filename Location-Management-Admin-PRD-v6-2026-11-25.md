@@ -1,6 +1,6 @@
 # Location Management Admin Console — Product Requirements Document
 
-**Version 8.8.0 ｜ 2026-12-08 ｜ Status: draft for review**
+**Version 8.9.0 ｜ 2026-12-08 ｜ Status: draft for review**
 
 Companion files: clickable prototype (`index.html`), Duplicate check v3.0 (rule document), field mapping (v5.1.0, pending update to this model).
 
@@ -395,13 +395,12 @@ Rules:
 
 ## 11. Record profile
 
-Clicking a Location ID opens the profile. Five tabs, and each one states its phase:
+Clicking a Location ID opens the profile. One page and four tabs, each labelled with its phase:
 
 | Tab | Phase | What it is |
 |---|---|---|
-| Basic Info | 1 | the record as the provider sent it |
-| Operations | 1 | sweeper, cutoff time, time zone, services |
-| Open Hours | 1 | the week, one row per day |
+| Basic Info | 1 | the store, its operating facts and its record — three groups on one page |
+| Operation Hours | 1 | the week, one row per day, with today's state |
 | Issues | 1 | what is wrong with this record |
 | Change History | 2 | every change ever recorded on it |
 
@@ -409,26 +408,46 @@ Clicking a Location ID opens the profile. Five tabs, and each one states its pha
 
 The same split runs through the issue ledger: **flagging an issue is phase 1** — it is the one thing a person may do to provider data (the console never edits a value), and without it the Data Issues page could only show what a machine can see. **Closing an issue automatically when the next sync delivers a valid value is phase 2**, because it depends on the same comparison.
 
-### 11.1 Open Hours
+### 11.1 Basic Info
 
-One row per weekday, Monday first, in the order a person checks a week:
+Three groups, in the order a person checks a store:
+
+| Group | Rows |
+|---|---|
+| **Store** | name, phone, address (line 1 and line 2), postal code, city and province, coordinates |
+| **Operations** | sweeper, cutoff time, time zone, services, QR drop-off |
+| **Record** | source, status, created, updated |
+
+**Operations is not a tab any more.** Five rows behind a click is a click for nothing, and it left the basic tab half empty, as if a store had nothing to say about itself. They are one page because they are two halves of the same question.
+
+Two details in that group:
+
+- **The time zone shows its offset and the local clock**: `America/New_York  UTC-05:00  5:33 am local`. A zone name does not say what time it is, and the offset is not a constant — it moves twice a year. Both are derived from the zone at render time, never stored.
+- **The cutoff time is local time**, printed as a time (`3:00 pm`), not as `15:00` out of the database.
+
+### 11.2 Operation Hours
+
+One row per weekday, Monday first, in the order a person checks a week, with the door's state in the header:
 
 ```
-MON  9:00 am to 7:00 pm
-TUE  9:00 am to 7:00 pm
+MON  5:30 am to 11:00 pm
+TUE  5:30 am to 11:00 pm
 ...
-SUN  Closed
+SUN  6:00 am to 10:00 pm
 ```
 
 - **12-hour time** (`9:00 am to 7:00 pm`), because that is how the provider states it and how a customer reads a door sign. `midnight` replaces `23:59`, which is a feed convention rather than a time.
+- **Today is tinted**, and the header answers the first question anyone has — *is it open now*: `open now · closes 11:00 pm`, or `closed now · opens today at 5:30 am`, computed in the store's own timezone. `open all day` for a locker.
 - **`Closed`** for a day the provider did not give. `Open 24 hours` for a day open around the clock.
 - Two ranges in one day stay two ranges, joined with a comma — a lunch closure is not a data error.
 - Feeds send hours as `["MONDAY","09:00","17:00"]` or as `{day, timeRanges}`. Both are folded into one shape at load, and a day that arrives twice is merged — a weekday can never print twice.
 - When no structured hours arrive, the tab says **`No opening hours from this provider.`** instead of seven `Closed` rows, and shows the provider's free text underneath when there is any. Seven `Closed` rows would be a claim the data does not make.
 - A day open for less than three hours keeps its warning: that is a truncated feed, not a rota.
-- **Services moved out of this tab** and live in Operations, where the rest of the operating facts are. Hours and services are not the same question and were only sharing a tab for want of a better place.
+- **Services moved out of this tab** and live in the Operations group of Basic Info. Hours and services are not the same question and were only sharing a tab for want of a better place.
 
-### 11.2 Field-level change (phase 2)
+The demo data follows the same rule: a newsstand opens at 5:30 am, a postal annex shuts at 7 pm and not on Sunday, one store takes a lunch break, a locker never closes, and each store carries the zone of its own city rather than one default zone copied across the fixture.
+
+### 11.3 Field-level change (phase 2)
 
 In Basic Info, a field that moved since the last snapshot carries a `changed` badge, the P2 stamp and the previous value:
 
@@ -439,7 +458,7 @@ Phone          8443008533  [changed] [P2]
 
 Only fields that actually changed are marked. A profile with nothing changed looks like a normal profile.
 
-### 11.3 Change history (phase 2)
+### 11.4 Change history (phase 2)
 
 The history tab lists every entry for the record, newest first, including one row per changed field from the sync run:
 
@@ -528,7 +547,8 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 26. `duplicate of` carries an unmark control; confirming it clears the pointer, leaves both records' ids, values and Enable states untouched, logs `DUPLICATE_UNMARKED`, and the pair returns to Duplicate Check.
 27. The score is Address Line 1 alone: unit numbers are stripped before comparing, name/zip/city/province change nothing, and the same street with a different door number scores lower than the same door.
 28. Clicking a vendor location id opens that record's profile. The tab strip carries phases: **Basic Info, Operations, Open Hours, Issues = P1; Change History = P2**. A field-level `changed` badge inside a P1 tab also carries P2, because it is a diff against the last snapshot.
-29. Open Hours prints exactly seven rows, Monday first, as `MON 9:00 am to 7:00 pm` / `SUN Closed` / `Open 24 hours`; no weekday appears twice; a record with no structured hours says so instead of showing seven `Closed` rows; services are found in Operations, not here.
+29. Operation Hours prints exactly seven rows, Monday first, as `MON 5:30 am to 11:00 pm` / `SUN Closed` / `Open 24 hours`; today's row is tinted and the header states whether the door is open now; no weekday appears twice; a record with no structured hours says so instead of showing seven `Closed` rows.
+30. Basic Info carries the operating facts (sweeper, cutoff, zone, services, QR) as a group rather than a separate tab, and the zone row shows the current UTC offset and the local clock — a store in California reports a Pacific offset.
 
 ---
 
@@ -557,4 +577,4 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 
 ---
 
-*End of document. Version 8.8.0, 2026-12-08.*
+*End of document. Version 8.9.0, 2026-12-08.*

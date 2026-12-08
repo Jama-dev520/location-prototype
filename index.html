@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Location Management Admin Console — Interactive Prototype (v8.8.0)</title>
+<title>Location Management Admin Console — Interactive Prototype (v8.9.0)</title>
 <style>
 .f-hint{font-weight:400;font-size:10px;color:var(--text-tertiary);white-space:nowrap}
 :root{
@@ -163,7 +163,7 @@ table.data tbody tr.oc-sub:hover{background:var(--bg-hover)}
 .dp-kv-grid .p-kv .k{width:150px}
 @media(max-width:1100px){.dp-kv-grid{grid-template-columns:1fr}}
 .p-sec{margin-bottom:20px}
-.p-sec-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bg-section)}
+.p-sec-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bg-section)}
 .p-kv{display:flex;font-size:13px;padding:5px 0}
 .p-kv .k{width:170px;color:var(--text-tertiary);flex-shrink:0}
 .p-kv .v{color:var(--text-primary);word-break:break-word}
@@ -223,7 +223,7 @@ table.data tbody tr.oc-sub:hover{background:var(--bg-hover)}
 .eh-add:hover{text-decoration:underline}
 .eh-closed{font-size:12px;color:var(--text-tertiary);padding:6px 0}
 .eh-actions{display:flex;gap:var(--space-2);margin-top:var(--space-4);flex-wrap:wrap}
-.dp-sec-act{margin-left:auto;font-weight:400;text-transform:none;letter-spacing:0}
+.dp-sec-act{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:400;text-transform:none;letter-spacing:0}
 
 /* ===== Version chip + history ===== */
 .ver-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--color-primary);background:var(--color-primary-light);border:1px solid #DBEAFE;border-radius:999px;padding:4px 10px;cursor:pointer;transition:var(--transition)}
@@ -564,19 +564,50 @@ body.show-phases .phase[data-phase="2"]::after{border-color:#FDBA74;background:#
 .pg-num.active{background:var(--color-primary-light);border-color:var(--color-primary);color:var(--color-primary);font-weight:600}
 .pg-gap{color:var(--text-tertiary);padding:0 2px}
 
-/* v8.8.0 — open hours: one row per weekday. A table of two columns, because the
-   question ("is Saturday open?") is answered by scanning a column, not a sentence. */
-.hours-week{max-width:520px;border:1px solid var(--bg-section);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg-card)}
-.hours-row{display:grid;grid-template-columns:58px 1fr;gap:14px;padding:8px 14px;border-bottom:1px solid var(--bg-section);font-size:12.5px;align-items:baseline}
+/* v8.9.0 — the profile: three groups on one page, and a schedule that looks like one.
+
+   Store / Operations / Record used to be two tabs; a tab with five rows in it is a
+   click for nothing, and it left the basic tab half empty. Now they are groups inside
+   one card, each with its own heading and its own two-column grid. */
+.pg+.pg{margin-top:16px;padding-top:14px;border-top:1px solid var(--bg-section)}
+.pg-h{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:2px}
+.pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.pg-grid .p-kv .k{width:132px}
+.pg .p-kv{padding:7px 0;border-bottom:1px dashed #EEF2F7;align-items:baseline}
+.pg .p-kv .v{font-size:13px}
+.addr2{color:var(--text-tertiary);font-size:12.5px}
+.kv-note{font-size:11.5px;color:var(--text-tertiary);font-weight:400}
+.tz-off{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.02em;background:#EEF2F7;color:#475569;
+  border-radius:4px;padding:1px 6px;margin-left:2px;font-weight:500}
+@media(max-width:1100px){.pg-grid{grid-template-columns:1fr}}
+
+/* Operation Hours — a schedule, not a paragraph. Rows are hairlines, today's row is
+   tinted with an accent bar, and the section header carries the live state. */
+.hours-card{max-width:560px;border:1px solid var(--bg-section);border-radius:var(--radius);overflow:hidden;background:var(--bg-card)}
+.hours-head{display:flex;align-items:center;gap:8px;padding:9px 18px;background:#F8FAFC;border-bottom:1px solid var(--bg-section)}
+.hours-chg{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#B45309}
+.hours-week{background:var(--bg-card)}
+.hours-row{display:grid;grid-template-columns:66px 1fr;align-items:baseline;padding:10px 18px;font-size:13px;border-bottom:1px solid var(--bg-section)}
 .hours-row:last-child{border-bottom:0}
-.hours-row:nth-child(odd){background:#FBFCFE}
-.hours-day{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--text-tertiary);text-transform:uppercase}
+.hours-day{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--text-tertiary);text-transform:uppercase}
 .hours-val{color:var(--text-primary)}
-.hours-row.closed .hours-val{color:var(--text-tertiary)}
-.hours-row[data-allday] .hours-val{color:var(--color-success);font-weight:600}
+.hours-row.is-closed .hours-val{color:var(--text-tertiary)}
+.hours-row.is-allday .hours-val{color:var(--color-success);font-weight:600}
+.hours-row.is-today{background:#F5F9FF;box-shadow:inset 3px 0 0 var(--color-primary)}
+.hours-row.is-today .hours-day{color:var(--color-primary);font-weight:600}
+.hours-now{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;text-transform:none;letter-spacing:0}
+.hours-now i{width:7px;height:7px;border-radius:50%;display:inline-block;background:#94A3B8}
+.hours-now.on{color:var(--color-success)}
+.hours-now.on i{background:var(--color-success);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+.hours-now.off{color:var(--text-tertiary)}
+.hours-note{font-size:11.5px;color:var(--text-tertiary);font-weight:400;margin-left:2px;text-transform:none;letter-spacing:0}
+.hours-note::before{content:"\00b7";margin-right:6px;color:#CBD5E1}
 .hours-free{margin-top:12px}
 .hours-free-label{display:block;font-size:11px;color:var(--text-tertiary);margin-bottom:4px}
 .p-empty{font-size:12.5px;color:var(--text-tertiary)}
+
+/* the warning under the schedule belongs to the table, not to the page */
+.hours-warn{max-width:560px;margin-top:12px}
 </style>
 </head>
 <body class="show-phases">
@@ -584,7 +615,7 @@ body.show-phases .phase[data-phase="2"]::after{border-color:#FDBA74;background:#
   <aside class="admin-sidebar">
     <div class="brand">
       <div class="brand-logo">LM</div>
-      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.8.0</div></div>
+      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.9.0</div></div>
     </div>
     <div class="nav-group-label">Locations</div>
     <div class="nav-item active" data-nav="p01" onclick="switchPage(\'p01\')">Vendor Location List</div>
@@ -843,12 +874,12 @@ body.show-phases .phase[data-phase="2"]::after{border-color:#FDBA74;background:#
 <button class="walkthrough-btn" onclick="toggleWalkthrough()">Walkthrough Script</button>
 <div class="walkthrough-panel" id="walkthrough">
   <div class="wt-inner">
-<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.8.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
+<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.9.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
     <table class="wt">
       <thead><tr><th>#</th><th>Where</th><th>Do</th><th>What it proves</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>Vendor list</td><td>Read the columns left to right</td><td>Source, Sweeper and QR are three different facts; New / Changed hang under the id, and a synced row says nothing at all</td></tr>
-        <tr><td>2</td><td>Vendor list</td><td>Open <b>LOC-10024</b>, then the <b>Open Hours</b> tab</td><td>One row per weekday, Monday first — <i>MON 6:00 am to midnight</i>, and Wednesday reads <i>6:00 am to 8:30 am</i> with a warning under it: that day is a truncated feed, not a rota. The tab strip states scope too: Basic Info / Operations / Open Hours / Issues are P1, Change History is P2 — and so is the <b>changed</b> badge on the phone, because that badge is a diff against the last snapshot</td></tr>
+        <tr><td>2</td><td>Vendor list</td><td>Open <b>LOC-10024</b>: Basic Info, then <b>Operation Hours</b></td><td>One page, three groups — Store / Operations / Record — so the sweeper, the cutoff and the zone are not behind a second tab; the zone carries its <b>UTC offset</b> and the local clock. Hours are a week, today tinted, the door&#8217;s state in the card header (<i>open now · closes 11:00 pm</i>); Wednesday reads 6:00 am to 8:30 am with a warning: a truncated feed, not a rota. Tabs: Basic Info / Operation Hours / Issues are P1, Change History is P2 — and so is the <b>changed</b> badge on the phone</td></tr>
         <tr><td>3</td><td>Vendor list</td><td>Switch <b>LOC-10024</b> from Disable to Enable</td><td>Going live is the publish: the badge clears, the value is what eBay receives, and there is no separate apply step</td></tr>
         <tr><td>4</td><td>Vendor list</td><td>Try the switch on <b>LOC-12206</b> (inactive)</td><td>The switch is disabled — a closed shop cannot be released, and the tooltip names the provider status</td></tr>
         <tr><td>5</td><td>Vendor list</td><td>Filter <b>Change = Changed</b>, select the rows, <b>Add to whitelist &amp; apply</b></td><td>One action writes the values, clears the badges and puts the stores live</td></tr>
@@ -1192,6 +1223,22 @@ var I18N_ZH = {
   "Downstream visibility":"下游可见性",
   "Opening Hours":"营业时间",
   "Open Hours":"营业时间",
+  "Store":"门店",
+  "Record":"档案",
+  "Operations":"运营",
+  "City, Province":"城市 · 省份",
+  "Operation Hours":"营业时间",
+  "Open now":"营业中",
+  "Closed now":"已闭店",
+  "open all day":"全天营业",
+  "no hours published":"未公布营业时间",
+  "local":"当地时间",
+  "changed":"有变更",
+  "under":"不足",
+  "was":"原值",
+  "QR drop-off":"扫码投递",
+  "hours":"小时",
+
   "Closed":"休息",
   "Open 24 hours":"24 小时营业",
   "No opening hours from this provider.":"供应商没有提供这家店的营业时间。",
@@ -1527,11 +1574,14 @@ var I18N_BLOCK = {
   "map.rules":"M2 · 只重判发生变更的那个来源 &nbsp;·&nbsp; M3 · 分配新 OC，旧映射进历史 &nbsp;·&nbsp; M4 · 未变更的一方绝不动 &nbsp;·&nbsp; M5 · 没人确认就不落库 &nbsp;·&nbsp; M6 · 两边在同一次推送里都变了 → 进人工",
   "dup.vs":"对比",
   "pull.hint":"标记 → 导出 → 供应商修正 → 再拉一次",
-  "wt.title":"演示脚本 —— v8.8.0（一条记录，一个身份，一张表）",
+  "wt.title":"演示脚本 —— v8.9.0（一条记录，一个身份，一张表）",
 };
 
 /* ---- rules for text that carries a number, an id or a filename ---- */
 var I18N_RULES = [
+  [/^closes (.+)$/, "$1 闭店"],
+  [/^opens today at (.+)$/, "今天 $1 开门"],
+  [/^opens (MON|TUE|WED|THU|FRI|SAT|SUN) at (.+)$/, "$1 $2 开门"],
   [/^Showing (\d+)–(\d+) of (\d+)$/, "第 $1–$2 条，共 $3 条"],
   [/^page (\d+) of (\d+)$/, "第 $1 / $2 页"],
   [/^(\d+) selected · (\d+) on other pages$/, "已选 $1 条 · 其中 $2 条在其他页"],
@@ -1608,6 +1658,7 @@ var I18N_RULES = [
 ];
 
 var VER_ZH = {
+  "8.9.0":"<b>一家店一页，营业时间也真的像一张排班表了。</b><b>Operations</b> 原本是一个标签、里面五行 —— 揽收方、截单时间、时区、服务、扫码 —— 点进去只为了看五个值，Basic Info 却空着半页；现在它们是同一页上的分组，和「门店」「档案」并列。时区补上了名字说不出来的东西：<b>当前的 UTC 偏移</b>与当地时间。<b>Operation Hours</b>（原 Open Hours）按周展示，今天那行高亮，卡片头里写清此刻的状态（<i>营业中 · 11:00 pm 闭店</i>），12 小时制，全天营业写 <i>Open 24 hours</i>。演示数据也换成了真实排班：报刊亭 5:30 开门、邮政网点 7 点关门且周日不开、快递柜全天不关，每家店用的是它所在城市的时区，而不是清一色的 America/Chicago。",
   "8.8.0":"<b>详情页现在会说明：哪一部分是一期，哪一部分是二期。</b>每个标签都带阶段标记：<b>Basic Info / Operations / Open Hours / Issues</b> 是一期，<b>Change History</b> 是二期 —— 一期标签里任何字段上的 <code>changed</code> 徽章同样是二期，因为它是<i>与上一次快照的差异</i>，不是记录本身的读法。<b>Hours &amp; Services</b> 改为 <b>Open Hours</b>：services 已经在 Operations 里，营业时间改成按周展示 —— 一天一行，<code>MON 9:00 am to 6:00 pm</code>、<code>SUN Closed</code>，不再是一串逗号分隔的文字。供应商给的两种结构（元组与 <code>{day, timeRanges}</code>）在加载时统一成一种，同一天不会出现两次。",
   "8.7.0":"<b>列表翻页了，而且「页」不等于「结果」。</b>默认每页 20 条，可选 50 / 100。先排完序再切片，所以按邮编查的第 2 页仍然是「按分数排下来的下二十条」。计数说的是整个结果（<code>33 · page 1 of 2</code>），导出写的是全部命中行而不是看得见的那一页；勾选存在集合里而不是 DOM 里，翻页后选择还在，批量条会说明有多少条在其他页（<code>2 selected · 1 on other pages</code>）。<b>全选</b>只选当前页。",
   "8.6.0":"<b>分数只看地址，标记可以撤。</b>以前五个字段投票 —— 地址 40 · 邮编 25 · 州 15 · 城市 10 · 名称 10 —— 在同一个邮编里等于白送 50 分，MEDIUM 于是被邻居填满；<code>1201 Avenue J</code> 和 <code>1801 Ocean Avenue</code> 因为都有 AVENUE 就读了 58。现在分数就是 <b>Address Line 1，满分 100</b>：先剥单元号（<code>Ste 2</code> 不会再让一个确定的重复掉 17 分），再把门牌和街道分开判，各 50。邮编 / 州 / 城市 / 名称退成<b>范围</b>，不再当证据。另外，只能打不能撤的标记是单向门，所以 <code>duplicate of</code> 上加了<b>解除</b>：只清指针，号、值、启用状态一律不动。",
@@ -1799,8 +1850,9 @@ function intakeOf(i){ return (LANG === 'zh' && INTAKE_ZH[i.vid]) ? INTAKE_ZH[i.v
 </script>
 <script>
 /* ============ v3 model ============ */
-var APP_VERSION='8.8.0';
+var APP_VERSION='8.9.0';
 var VERSIONS=[
+ {v:'8.9.0',type:'minor',date:'2026-12-08',desc:'<b>One page per store, and hours that read like a schedule.</b> <b>Operations</b> was a tab with five rows in it — sweeper, cutoff, zone, services, QR — behind a click that left Basic Info half empty; it is a group on the same page now, beside Store and Record. The time zone carries what its name does not: the <b>current UTC offset</b> and the local clock. <b>Operation Hours</b> (was Open Hours) prints the week with today tinted, the door&#8217;s state in the card header (<i>open now · closes 11:00 pm</i>), 12-hour times and <i>Open 24 hours</i> for a locker. The demo data reads like a feed: a newsstand opens at 5:30, a postal annex shuts at 7pm and not on Sunday, and every store carries the zone of the city it is in instead of America/Chicago.'},
  {v:'8.8.0',type:'minor',date:'2026-12-08',desc:'<b>The profile says what it is and what it is not.</b> Every tab now carries its phase: <b>Basic Info, Operations, Open Hours, Issues</b> are phase 1, <b>Change History</b> is phase 2 — and so is any field-level <code>changed</code> badge inside a phase-1 tab, because that badge is a <i>diff against the last snapshot</i>, not a reading of the record. <b>Hours &amp; Services</b> became <b>Open Hours</b>: services already live in Operations, and hours are now printed as a week — one row per day, <code>MON 9:00 am to 6:00 pm</code>, <code>SUN Closed</code>, instead of a comma-separated string. Feeds that send <code>["DAY", start, end]</code> and feeds that send <code>{day, timeRanges}</code> are folded into one shape at load, so a day can never appear twice.'},
  {v:'8.7.0',type:'minor',date:'2026-11-30',desc:'<b>The list pages, and the page is not the result.</b> Twenty rows by default, 50 or 100 on request. Ranking runs first and the page slices the ranked list, so page 2 of a zip lookup is still the next twenty <i>by score</i>. The count stays about the whole result (<code>33 · page 1 of 2</code>), Export writes every filtered row rather than the visible page, and a tick lives in a set instead of the DOM — changing the page keeps the selection, and the batch bar says how much of it is elsewhere (<code>2 selected · 1 on other pages</code>). <b>Select all</b> means the page you are looking at.'},
  {v:'8.6.0',type:'minor',date:'2026-11-30',desc:'<b>The score is the address, and the marker can be taken back.</b> Five fields used to vote — address 40 · zip 25 · state 15 · city 10 · name 10 — which inside one zip handed every pair 50 free points, so MEDIUM filled with neighbours; <code>1201 Avenue J</code> and <code>1801 Ocean Avenue</code> scored 58 for sharing the word AVENUE. The score is now <b>Address Line 1 alone, out of 100</b>: the unit is stripped first (<code>Ste 2</code> no longer costs a certain duplicate 17 points), then the door and the street are judged separately, 50 each. Zip, province, city and name became the <b>scope</b>, not the evidence. And because a marker that can only be set is a one-way door, <code>duplicate of</code> now carries an <b>unmark</b> control — it clears the pointer and touches nothing else: no id, no value, no Enable state.'},
@@ -1989,11 +2041,11 @@ var ISSUES=[
  {id:'ISS-0019',vendorId:'LOC-00178',field:'hoursText',subField:'',type:'MISSING',severity:'blocking',
   reason:'No opening hours at all — the store is live, but nobody can say when the door is open',status:'open',raisedBy:'Sarah Lin',raisedAt:'2026-11-04 11:18:05'},
  {id:'ISS-0020',vendorId:'LOC-12194',field:'hoursText',subField:'SATURDAY',type:'INCORRECT',severity:'warning',check:'short',
-  reason:'Saturday reads 10:00-12:00 — two hours, in a store the feed otherwise says is open 24/7',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:10'},
+  reason:'Saturday reads 10:00-12:00 — two hours, while Monday to Friday in the same feed run 9:00 to 19:00',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:10'},
  {id:'ISS-0021',vendorId:'LOC-12193',field:'hoursText',subField:'SUNDAY',type:'INCORRECT',severity:'warning',check:'short',
-  reason:'Sunday reads 11:00-13:00 — two hours, while every other day of the same feed is 24 hours',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:12'},
+  reason:'Sunday reads 11:00-13:00 — two hours, while the other six days of the same feed run 7:00 to 23:00',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:12'},
  {id:'ISS-0022',vendorId:'LOC-10024',field:'hoursText',subField:'WEDNESDAY',type:'INCORRECT',severity:'warning',check:'short',
-  reason:'Wednesday reads 06:00-08:30 — two and a half hours in the middle of a working day',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:14'}
+  reason:'Wednesday reads 06:00-08:30 — two and a half hours, while the rest of the week runs 5:30 to 23:00',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:14'}
 ];
 var INTAKE=[
  {vid:'LOC-00187',status:'open',detected:'2026-10-30 02:31:44',issues:['address_line1 is empty','opening_hours missing — customer-facing hours cannot be validated']},
@@ -3721,11 +3773,14 @@ var profile=null,detailTab='overview';
 /* v8.8.0 — every tab now states its phase. Change History is phase 2 because the
    whole change-tracking loop (baseline, diff, `changed` badge, the Change column)
    ships there; the other four are phase 1 reads of the same record. */
-var TABS=[['overview','Basic Info',1],['operations','Operations',1],['hours','Open Hours',1],
+var TABS=[['overview','Basic Info',1],['hours','Operation Hours',1],
           ['issues','Issues',1],['history','Change History',2]];
 function openVendorDetail(id){profile={layer:'VENDOR',id:id};detailTab='overview';switchPage('pd');renderProfile();}
 function switchDetailTab(t){detailTab=t;renderProfile();}
-function psec(title,inner,action){return '<div class="p-sec"><div class="p-sec-title">'+title+(action?'<span class="dp-sec-act">'+action+'</span>':'')+'</div>'+inner+'</div>';}
+function psec(title,inner,action){
+  var head=(title||action)?'<div class="p-sec-title">'+(title||'')+(action?'<span class="dp-sec-act">'+action+'</span>':'')+'</div>':'';
+  return '<div class="p-sec">'+head+inner+'</div>';
+}
 function kv(k,v){return '<div class="p-kv"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';}
 function renderProfile(){
   if(!profile)return;
@@ -3750,33 +3805,95 @@ function srcChip(o,f){
   var m=mergedField(o,mapF(f));
   return '<span class="badge '+(m.src==='M&MP'?'badge-green':m.src==='LMS'?'badge-blue':'badge-teal')+'" style="font-size:9.5px">'+esc(m.src==='PUDO Inc'?'PUDO':m.src)+'</span>';
 }
+/* v8.9.0 — a store is a place, a set of operating facts, and a record with a source.
+   "Operations" used to be a tab with five rows in it, which hid those five behind a
+   click and left the basic tab half empty; they are one page now, in three groups. */
+function pgroup(title,inner){
+  return '<div class="pg"><div class="pg-h">'+esc(tr(title))+'</div><div class="pg-grid">'+inner+'</div></div>';
+}
+function tzOffset(tz){
+  try{
+    var parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'longOffset'}).formatToParts(new Date());
+    var nm=(parts.filter(function(p){return p.type==='timeZoneName';})[0]||{}).value||'';
+    return nm.replace('GMT','UTC').replace('-','\u2212');
+  }catch(e){return '';}
+}
+function tzLocalTime(tz){
+  try{
+    return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date()).toLowerCase();
+  }catch(e){return '';}
+}
+/* the zone alone is a name; the offset is what a person checks, and it moves twice a
+   year. Both are derived from the zone at render time — never stored. */
+function zoneCell(v){
+  if(!v.timezone)return '<span class="kv-note">—</span>';
+  var off=tzOffset(v.timezone), now=tzLocalTime(v.timezone);
+  return esc(v.timezone)
+    +(off?' <span class="tz-off">'+esc(off)+'</span>':'')
+    +(now?' <span class="kv-note">'+esc(now)+' '+esc(tr('local'))+'</span>':'');
+}
+function tzParts(tz){
+  var o={};
+  try{
+    new Intl.DateTimeFormat('en-US',{timeZone:tz||'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false})
+      .formatToParts(new Date()).forEach(function(p){o[p.type]=p.value;});
+  }catch(e){return {day:'MON',mins:0};}
+  return {day:String(o.weekday||'').toUpperCase().slice(0,3),mins:(parseInt(o.hour,10)%24)*60+parseInt(o.minute,10)};
+}
+/* whether the door is open right now, in the store's own timezone — the one question
+   a schedule answers that a table of seven rows does not */
+function openState(v){
+  var tz=tzParts(v.timezone), mins=tz.mins, today=tz.day;
+  var rs=dayRangesOf(v,today).filter(function(r){return hhmm(r.endTime)>hhmm(r.startTime);});
+  for(var i=0;i<rs.length;i++){
+    var st=hhmm(rs[i].startTime), en=hhmm(rs[i].endTime);
+    if(mins>=st&&mins<en)
+      return {open:true,note:(st===0&&en>=24*60-1)?'open all day':'closes '+h12(rs[i].endTime)};
+  }
+  var idx=DAY_ORDER.map(function(d){return d[1];}).indexOf(today);
+  for(var k=0;k<8;k++){
+    var d=DAY_ORDER[(idx+k)%7];
+    var next=dayRangesOf(v,d[0].slice(0,3)).filter(function(r){return hhmm(r.endTime)>hhmm(r.startTime);});
+    if(!next.length)continue;
+    if(k===0&&hhmm(next[0].startTime)<=mins)continue;
+    return {open:false,note:(k===0?'opens today at ':'opens '+d[1]+' at ')+h12(next[0].startTime)};
+  }
+  return {open:false,note:'no hours published'};
+}
 function vendorPanels(v){
   if(detailTab==='overview'){
-    var rows=[['Name','name'],['Address','addr1'],['City','city'],['State','state'],['Postal code','postal'],['Coordinates','lat'],['Phone','phone'],['Source','type'],['Status','status'],['QR dropoff','qr'],['Updated','updated']];
-    return psec('Basic Info','<div class="dp-kv-grid">'+rows.map(function(r){
-      var x=v[r[1]];
-      if(r[1]==='lat')x=v.lat+', '+v.lng;
-      if(r[1]==='type')return kv('Source',srcLabel(v.type,v.provider));
-      if(r[1]==='status')return kv(r[0],statusBadge(v.status));
-      if(r[1]==='qr')return kv(r[0],v.qrDropoff?'<span class="qr-badge">QR</span> <span style="font-size:11.5px;color:var(--text-tertiary)">the customer scans a code at the counter</span>':'<span style="color:var(--text-tertiary)">not supported by this source</span>');
-      var cell=esc(x==null||x===''?'—':x);
-      /* v6.0.0 — the row only says "changed"; the field says what changed */
-      var prev=(SYNC_PREV[v.id]||{})[r[1]];
-      if(prev!=null&&String(prev)!==String(x==null?'':x)){
+    var was=SYNC_PREV[v.id]||{};
+    function row(label,key,html){
+      var cell=(html!=null)?html:esc(v[key]==null||v[key]===''?'—':v[key]);
+      if(key&&was[key]!=null&&String(was[key])!==String(v[key]==null?'':v[key])){
         cell+=' <span class="badge badge-orange" style="font-size:9.5px" title="the provider sent a new value; eBay still holds the old one">changed</span>'
           +'<span class="phase" data-phase="2" title="'+esc(tr('Phase 2 — the diff against the last snapshot'))+'"></span>'
-          +'<div class="rc-meta" style="margin-top:2px">was <span class="val-old">'+esc(prev)+'</span></div>';
+          +'<div class="rc-meta" style="margin-top:2px">was <span class="val-old">'+esc(was[key])+'</span></div>';
       }
-      return kv(r[0],cell);
-    }).join('')+'</div>');
-  }
-  if(detailTab==='operations'){
-    return psec('Operations','<div class="dp-kv-grid">'
-      +kv('Sweeper',v.sweeper?provBadge(v.sweeper)+' <span class="badge badge-gray" style="font-size:9px">from sync</span>':'<span class="badge badge-orange">missing</span>')
-      +kv('Sweeper edits','<span style="font-size:11.5px;color:var(--text-tertiary)">none — a wrong sweeper is flagged, not typed over</span>')
-      +kv('Cutoff time',esc(v.cutoffTime||'—'))+kv('Time zone',esc(v.timezone||'—'))
+      return kv(label,cell);
+    }
+    /* pairs run across the two columns, so each row holds two related facts:
+       who/where, address/postal, city/pin, */
+    var place=
+      row('Name','name')+row('Phone','phone')
+      +row('Address','addr1',esc(v.addr1||'—')+(v.addr2?' <span class="addr2">'+esc(v.addr2)+'</span>':''))
+      +row('Postal code','postal')
+      +row('City, Province','city',esc(v.city||'—')+(v.state?', '+esc(v.state):''))
+      +row('Coordinates','lat',esc(v.lat+', '+v.lng));
+    var ops=
+      kv('Sweeper',v.sweeper?provBadge(v.sweeper)+' <span class="badge badge-gray" style="font-size:9px">'+esc(tr('from sync'))+'</span>':'<span class="badge badge-orange">'+esc(tr('missing'))+'</span>')
+      +kv('Cutoff time',v.cutoffTime?esc(h12(v.cutoffTime))+' <span class="kv-note">'+esc(tr('local'))+'</span>':'—')
+      +kv('Time zone',zoneCell(v))
       +kv('Services',esc((v.services||v.supports||[]).join(', ')||'—'))
-      +'</div>'+(isMgr()?'<div style="margin-top:12px"><button class="btn btn-secondary btn-sm" onclick="openFlag(\''+v.id+'\',\'sweeper\')">Flag an issue on this record</button></div>':''));
+      +kv('QR drop-off',v.qrDropoff
+        ?'<span class="qr-badge">QR</span> <span class="kv-note">'+esc(tr('the customer scans a code at the counter'))+'</span>'
+        :'<span class="kv-note">'+esc(tr('not supported by this source'))+'</span>');
+    var record=
+      kv('Source',srcLabel(v.type,v.provider))
+      +kv('Status',statusBadge(v.status))
+      +kv('Created',esc(v.created||'—'))
+      +kv('Updated',esc(v.updated||'—'));
+    return psec('',pgroup('Store',place)+pgroup('Operations',ops)+pgroup('Record',record));
   }
   if(detailTab==='hours'){
     /* one row per day, Monday first: the question is "is Tuesday open", and a
@@ -3784,22 +3901,31 @@ function vendorPanels(v){
     var week=hoursWeek(v);
     var open=week.some(function(d){return !d.closed;});
     var sd=shortDaysOf(v);
-    var body=open
-      ? '<div class="hours-week">'+week.map(function(d){
-          return '<div class="hours-row'+(d.closed?' closed':'')+'"'+(d.allDay?' data-allday="1"':'')+'>'
-            +'<span class="hours-day">'+esc(d.day)+'</span>'
-            +'<span class="hours-val">'+esc(d.closed?tr('Closed'):tr(d.text))+'</span></div>';
-        }).join('')+'</div>'
-      : '<div class="p-empty">'+esc(tr('No opening hours from this provider.'))+'</div>'
-        +(v.hoursText?'<div class="hours-free"><span class="hours-free-label">'+esc(tr('Provider text, not broken into days'))+'</span>'
-          +'<div class="p-hours">'+esc(v.hoursText)+'</div></div>':'');
     var hoursChanged=(SYNC_PREV[v.id]||{}).hoursText;
-    return psec('Open Hours',body,
-      (hoursChanged!=null?'<span class="badge badge-orange" style="font-size:9.5px">changed</span><span class="phase" data-phase="2"></span>':''))
-      +(sd.length?'<div class="warn-line" style="margin-top:12px">'+sd.map(function(d){
+    var chip=(hoursChanged!=null?'<span class="badge badge-orange" style="font-size:9.5px">changed</span><span class="phase" data-phase="2"></span>':'');
+    if(!open){
+      return psec('Operation Hours',
+        '<div class="p-empty">'+esc(tr('No opening hours from this provider.'))+'</div>'
+        +(v.hoursText?'<div class="hours-free"><span class="hours-free-label">'+esc(tr('Provider text, not broken into days'))+'</span>'
+          +'<div class="p-hours">'+esc(v.hoursText)+'</div></div>':''),chip);
+    }
+    var st=openState(v), today=tzParts(v.timezone).day;
+    var table='<div class="hours-card">'
+      +'<div class="hours-head"><span class="hours-now '+(st.open?'on':'off')+'"><i></i>'+esc(tr(st.open?'Open now':'Closed now'))+'</span>'
+      +'<span class="hours-note">'+esc(tr(st.note))+'</span>'
+      +(hoursChanged!=null?'<span class="hours-chg">'+esc(tr('changed'))+'<span class="phase" data-phase="2"></span></span>':'')
+      +'</div>'
+      +'<div class="hours-week">'+week.map(function(d){
+      return '<div class="hours-row'+(d.closed?' is-closed':'')+(d.day===today?' is-today':'')+(d.allDay?' is-allday':'')+'">'
+        +'<span class="hours-day">'+esc(d.day)+'</span>'
+        +'<span class="hours-val">'+esc(d.closed?tr('Closed'):tr(d.text))+'</span>'
+        +'</div>';
+    }).join('')+'</div></div>';
+    var warn=sd.length?'<div class="warn-line hours-warn">'+sd.map(function(d){
         return '<span>'+esc(d.day.slice(0,3))+' '+esc(d.at.replace(/([0-9]{2}:[0-9]{2})/g,function(t){return h12(t);}))
-          +' — under '+MIN_DAY_HOURS+' hours ('+(d.mins/60).toFixed(1)+'h)</span>';
-      }).join(' · ')+'</div>':'');
+          +' — '+esc(tr('under'))+' '+MIN_DAY_HOURS+' '+esc(tr('hours'))+' ('+(d.mins/60).toFixed(1)+'h)</span>';
+      }).join(' · ')+'</div>':'';
+    return psec('Operation Hours',table+warn,chip);
   }
   if(detailTab==='issues'){
     var list=issuesOfVendor(v.id);
@@ -3933,6 +4059,74 @@ function exportIssues(){
   /* one of the two self-operated stores is already on the list */
   var first=findVendor('LOC-MMP-201'); if(first)first.live=true;
 })();
+/* v8.9.0 — hours that read like a feed, not like a placeholder.
+   Every record used to say the same thing: 06:00-23:59 six days a week, one truncated
+   day, and a timezone copied from whichever store was typed first (a store in Oceanside
+   claimed America/Chicago). These are per-store schedules — a newsstand opens at 5:30, a
+   postal annex shuts at 7pm and not on Sunday, a locker never closes — with the zone and
+   the carrier cutoff of the city each store actually sits in. */
+(function realHours(){
+  var WEEK=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+  var M=function(w,s,u){return [w,w,w,w,w,s||'',u||''];};      /* Mon-Fri, Sat, Sun */
+  var A=function(x){return [x,x,x,x,x,x,x];};                  /* every day alike */
+  var M6=function(w,u){return [w,w,w,w,w,w,u||''];};           /* Mon-Sat, Sun */
+  function set(id,days,tz,cut){
+    var v=findVendor(id); if(!v)return;
+    v.hoursOfOp=[];
+    days.forEach(function(spec,i){
+      if(!spec)return;
+      v.hoursOfOp.push({day:WEEK[i],timeRanges:spec.split(',').map(function(r){
+        var p=r.split('-'); return {startTime:p[0],endTime:p[1]};
+      })});
+    });
+    v.hoursText=v.hoursOfOp.length?hoursSummary(v.hoursOfOp):'';
+    v.open24=v.hoursOfOp.length===7&&v.hoursOfOp.every(function(r){
+      return r.timeRanges.length===1&&r.timeRanges[0].startTime==='00:00';
+    });
+    if(tz)v.timezone=tz;
+    if(cut)v.cutoffTime=cut;
+  }
+  /* Manhattan / Brooklyn — newsstands and postal counters keep late hours */
+  set('LOC-10024',M('05:30-23:00','06:00-23:00','06:00-22:00'),'America/New_York','15:00');
+  set('LOC-12194',M('09:00-19:00','10:00-16:00'),'America/New_York','17:00');
+  set('LOC-10023',M('07:30-20:00','09:00-19:30','09:30-18:30'),'America/New_York','16:30');
+  set('LOC-12193',A('07:00-23:00'),'America/New_York','18:00');
+  set('LOC-12191',M('07:00-22:00','07:00-22:00','08:00-21:00'),'America/New_York','18:00');
+  set('LOC-00189',A('06:00-23:00'),'America/New_York','15:00');
+  /* the 11210 / 11218 cluster — the same trade, six different rotas */
+  set('LOC-12201',M('09:00-18:00','10:00-14:00'),'America/New_York','16:00');
+  set('LOC-12202',M('09:00-19:00','10:00-16:00'),'America/New_York','16:00');
+  set('LOC-12203',M('08:00-18:00','09:00-15:00'),'America/New_York','16:00');
+  set('LOC-12204',M('09:30-18:30','10:00-14:00'),'America/New_York','16:00');
+  set('LOC-12205',M('09:00-18:00','10:00-16:00','10:00-14:00'),'America/New_York','16:00');
+  set('LOC-12206',M('08:00-17:00'),'America/New_York','15:30');
+  set('LOC-12207',M('09:00-18:00','10:00-15:00'),'America/New_York','16:00');
+  set('LOC-12210',M('09:00-18:00','10:00-14:00'),'America/New_York','16:00');
+  set('LOC-12211',M('09:00-19:00','10:00-15:00'),'America/New_York','16:30');
+  set('LOC-12212',M('09:00-18:00','10:00-14:00'),'America/New_York','16:00');
+  /* a parcel locker in a lobby: never closes */
+  set('LOC-12208',A('00:00-23:59'),'America/New_York','19:00');
+  set('LOC-12209',M('09:00-18:00','10:00-15:00'),'America/New_York','16:00');
+  /* the LMS packagehubs keep retail hours, some with a lunch break */
+  set('LOC-00177',M('09:00-12:00,13:00-17:00','10:00-14:00'),'America/New_York','15:00');
+  set('LOC-00178',M('08:30-18:00','09:00-15:00'),'America/Denver','16:00');
+  set('LOC-00179',M('09:00-18:00','10:00-16:00'),'America/Chicago','16:00');
+  set('LOC-00180',M('08:30-18:00','09:00-13:00'),'America/Chicago','16:30');
+  set('LOC-00182',M('09:00-18:30','09:00-17:00','11:00-15:00'),'America/Chicago','17:00');
+  set('LOC-00183',M('09:00-18:00','10:00-15:00'),'America/Los_Angeles','16:00');
+  set('LOC-00185',M('09:00-17:00'),'America/New_York','15:30');
+  set('LOC-00187',M('09:00-18:00','10:00-14:00'),'America/New_York','16:00');
+  set('LOC-00188',M('08:00-17:30','09:00-13:00'),'America/Denver','15:30');
+  /* self-operated lockers in retail lobbies */
+  set('LOC-MMP-201',M6('09:00-19:00','11:00-17:00'),'America/Chicago','18:00');
+  set('LOC-MMP-202',M6('08:00-20:00','10:00-18:00'),'America/Chicago','18:00');
+  /* the four records whose feed carries no hours at all still sit somewhere real */
+  [['LOC-00176','America/New_York'],['LOC-00181','America/New_York'],
+   ['LOC-00184','America/Chicago'],['LOC-00186','America/New_York']].forEach(function(r){
+    var v=findVendor(r[0]); if(v)v.timezone=r[1];
+  });
+})();
+
 (function seed(){
   /* v4.1.0 — a live store must name the record it reads from before any
      baseline is taken, otherwise the snapshot is taken from a ranking. */
