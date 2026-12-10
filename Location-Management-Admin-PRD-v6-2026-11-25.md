@@ -1,6 +1,6 @@
 # Location Management Admin Console — Product Requirements Document
 
-**Version 8.9.0 ｜ 2026-12-08 ｜ Status: draft for review**
+**Version 8.9.1 ｜ 2026-12-10 ｜ Status: draft for review**
 
 Companion files: clickable prototype (`index.html`), Duplicate check v3.0 (rule document), field mapping (v5.1.0, pending update to this model).
 
@@ -546,9 +546,10 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 25. Confirming `Mark as duplicate` enables the keeper in the same action — including when the live record was the duplicate, so the store never goes dark. A keeper the provider reports `inactive`, or one blocked in the database, is not enabled, and the dialog states that before the click.
 26. `duplicate of` carries an unmark control; confirming it clears the pointer, leaves both records' ids, values and Enable states untouched, logs `DUPLICATE_UNMARKED`, and the pair returns to Duplicate Check.
 27. The score is Address Line 1 alone: unit numbers are stripped before comparing, name/zip/city/province change nothing, and the same street with a different door number scores lower than the same door.
-28. Clicking a vendor location id opens that record's profile. The tab strip carries phases: **Basic Info, Operations, Open Hours, Issues = P1; Change History = P2**. A field-level `changed` badge inside a P1 tab also carries P2, because it is a diff against the last snapshot.
+28. Clicking a vendor location id opens that record's profile. The tab strip carries phases: **Basic Info, Operation Hours, Issues = P1; Change History = P2**. A field-level `changed` badge inside a P1 tab also carries P2, because it is a diff against the last snapshot.
 29. Operation Hours prints exactly seven rows, Monday first, as `MON 5:30 am to 11:00 pm` / `SUN Closed` / `Open 24 hours`; today's row is tinted and the header states whether the door is open now; no weekday appears twice; a record with no structured hours says so instead of showing seven `Closed` rows.
 30. Basic Info carries the operating facts (sweeper, cutoff, zone, services, QR) as a group rather than a separate tab, and the zone row shows the current UTC offset and the local clock — a store in California reports a Pacific offset.
+31. A day-level hours issue names the day in prose — `Opening hours · Saturday` — with the judgement in the type badge (`Missing` / `Incorrect`). A `Missing` day carries no reason line; a short day states only what was read — `Saturday reads 10:00-12:00 — two hours` — with no comparison to the rest of the week.
 
 ---
 
@@ -577,4 +578,4 @@ Errors worth designing for: switching a blocked store, going live on an `inactiv
 
 ---
 
-*End of document. Version 8.9.0, 2026-12-08.*
+*End of document. Version 8.9.1, 2026-12-10.*

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Location Management Admin Console — Interactive Prototype (v8.9.0)</title>
+<title>Location Management Admin Console — Interactive Prototype (v8.9.1)</title>
 <style>
 .f-hint{font-weight:400;font-size:10px;color:var(--text-tertiary);white-space:nowrap}
 :root{
@@ -615,7 +615,7 @@ body.show-phases .phase[data-phase="2"]::after{border-color:#FDBA74;background:#
   <aside class="admin-sidebar">
     <div class="brand">
       <div class="brand-logo">LM</div>
-      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.9.0</div></div>
+      <div><div class="brand-name">Location Admin</div><div class="brand-sub">OC Internal Console · v8.9.1</div></div>
     </div>
     <div class="nav-group-label">Locations</div>
     <div class="nav-item active" data-nav="p01" onclick="switchPage(\'p01\')">Vendor Location List</div>
@@ -874,7 +874,7 @@ body.show-phases .phase[data-phase="2"]::after{border-color:#FDBA74;background:#
 <button class="walkthrough-btn" onclick="toggleWalkthrough()">Walkthrough Script</button>
 <div class="walkthrough-panel" id="walkthrough">
   <div class="wt-inner">
-<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.9.0 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
+<div class="wt-header"><h3 data-i18n="wt.title">Walkthrough — v8.9.1 (one record, one id, one list)</h3><span class="close" onclick="toggleWalkthrough()">✕</span></div>
     <table class="wt">
       <thead><tr><th>#</th><th>Where</th><th>Do</th><th>What it proves</th></tr></thead>
       <tbody>
@@ -1574,7 +1574,7 @@ var I18N_BLOCK = {
   "map.rules":"M2 · 只重判发生变更的那个来源 &nbsp;·&nbsp; M3 · 分配新 OC，旧映射进历史 &nbsp;·&nbsp; M4 · 未变更的一方绝不动 &nbsp;·&nbsp; M5 · 没人确认就不落库 &nbsp;·&nbsp; M6 · 两边在同一次推送里都变了 → 进人工",
   "dup.vs":"对比",
   "pull.hint":"标记 → 导出 → 供应商修正 → 再拉一次",
-  "wt.title":"演示脚本 —— v8.9.0（一条记录，一个身份，一张表）",
+  "wt.title":"演示脚本 —— v8.9.1（一条记录，一个身份，一张表）",
 };
 
 /* ---- rules for text that carries a number, an id or a filename ---- */
@@ -1658,6 +1658,7 @@ var I18N_RULES = [
 ];
 
 var VER_ZH = {
+  "8.9.1":"<b>两小时的问题现在读起来像一句话，不像告警。</b>按天记的营业时间异常，以前先把星期喊出来（<code>Opening hours · WEDNESDAY</code>），再用一整串解释；现在标签按人说话的方式写 —— <b>Opening hours · Wednesday</b>，判断交给类型徽章（<b>Missing</b> / <b>Incorrect</b>），理由只说读到什么：<i>Wednesday reads 06:00-08:30 — two and a half hours</i>。<b>Missing</b> 的那一天干脆不写理由 —— 星期加这个词已经把话说完了，多一句只是重复。",
   "8.9.0":"<b>一家店一页，营业时间也真的像一张排班表了。</b><b>Operations</b> 原本是一个标签、里面五行 —— 揽收方、截单时间、时区、服务、扫码 —— 点进去只为了看五个值，Basic Info 却空着半页；现在它们是同一页上的分组，和「门店」「档案」并列。时区补上了名字说不出来的东西：<b>当前的 UTC 偏移</b>与当地时间。<b>Operation Hours</b>（原 Open Hours）按周展示，今天那行高亮，卡片头里写清此刻的状态（<i>营业中 · 11:00 pm 闭店</i>），12 小时制，全天营业写 <i>Open 24 hours</i>。演示数据也换成了真实排班：报刊亭 5:30 开门、邮政网点 7 点关门且周日不开、快递柜全天不关，每家店用的是它所在城市的时区，而不是清一色的 America/Chicago。",
   "8.8.0":"<b>详情页现在会说明：哪一部分是一期，哪一部分是二期。</b>每个标签都带阶段标记：<b>Basic Info / Operations / Open Hours / Issues</b> 是一期，<b>Change History</b> 是二期 —— 一期标签里任何字段上的 <code>changed</code> 徽章同样是二期，因为它是<i>与上一次快照的差异</i>，不是记录本身的读法。<b>Hours &amp; Services</b> 改为 <b>Open Hours</b>：services 已经在 Operations 里，营业时间改成按周展示 —— 一天一行，<code>MON 9:00 am to 6:00 pm</code>、<code>SUN Closed</code>，不再是一串逗号分隔的文字。供应商给的两种结构（元组与 <code>{day, timeRanges}</code>）在加载时统一成一种，同一天不会出现两次。",
   "8.7.0":"<b>列表翻页了，而且「页」不等于「结果」。</b>默认每页 20 条，可选 50 / 100。先排完序再切片，所以按邮编查的第 2 页仍然是「按分数排下来的下二十条」。计数说的是整个结果（<code>33 · page 1 of 2</code>），导出写的是全部命中行而不是看得见的那一页；勾选存在集合里而不是 DOM 里，翻页后选择还在，批量条会说明有多少条在其他页（<code>2 selected · 1 on other pages</code>）。<b>全选</b>只选当前页。",
@@ -1713,7 +1714,7 @@ var ISS_ZH = {
   "ISS-0009":"没有提供揽收方 —— 下游路由无法判断谁来揽收",
   "ISS-0010":"单元号重复出现（“2918 Avenue I” + “Ste 2”），且与 LOC-12194 模糊匹配度 75%",
   "ISS-0011":"邮编 92058 属于 Oceanside，但街道地址写的是 “Mission Ave Ste 148”，实际是 92054 —— 承运商无法路由",
-  "ISS-0012":"周六没有任何时段 —— 在最忙的收件日这家店显示为关门",
+  "ISS-0012":"",
   "ISS-0013":"电话只有 7 位（“5550142”）—— 区号外无法拨通",
   "ISS-0014":"营业时间自 2024 年未变，已与门店官网冲突（官网 16:00 关门，不是 17:00）",
   "ISS-0015":"名称还挂着旧合作社品牌 —— 门店 2025 年已改名，客户看到的标签是误导",
@@ -1721,9 +1722,9 @@ var ISS_ZH = {
   "ISS-0017":"postal_code 为空 —— 承运商无法路由，也没有邮编可以拿地址去比对地图",
   "ISS-0018":"街道地址一直没来 —— 城市和邮编都有，但没有一栋楼可以找",
   "ISS-0019":"完全没有营业时间 —— 这家店是在线的，但没人说得清门什么时候开",
-  "ISS-0020":"周六写的是 10:00-12:00 —— 只有两小时，而这条记录其余每天都显示 24 小时",
-  "ISS-0021":"周日写的是 11:00-13:00 —— 只有两小时，而同一份数据里其他每天都是 24 小时",
-  "ISS-0022":"周三写的是 06:00-08:30 —— 工作日中间只开两个半小时"
+  "ISS-0020":"周六写的是 10:00-12:00 —— 只有两小时",
+  "ISS-0021":"周日写的是 11:00-13:00 —— 只有两小时",
+  "ISS-0022":"周三写的是 06:00-08:30 —— 只有两个半小时"
 };
 
 var INTAKE_ZH = {
@@ -1850,8 +1851,9 @@ function intakeOf(i){ return (LANG === 'zh' && INTAKE_ZH[i.vid]) ? INTAKE_ZH[i.v
 </script>
 <script>
 /* ============ v3 model ============ */
-var APP_VERSION='8.9.0';
+var APP_VERSION='8.9.1';
 var VERSIONS=[
+ {v:'8.9.1',type:'patch',date:'2026-12-10',desc:'<b>Two hours issues now read like sentences, not like alerts.</b> A day-level hours issue used to shout the day (<code>Opening hours · WEDNESDAY</code>) and then explain itself at length. The label spells the day the way a person says it — <b>Opening hours · Wednesday</b> — the type badge carries the judgement (<b>Missing</b> / <b>Incorrect</b>), and the reason says only what was read: <i>Wednesday reads 06:00-08:30 — two and a half hours</i>. A <b>Missing</b> day has no reason at all: the day and the word say everything, and a sentence would only repeat them.'},
  {v:'8.9.0',type:'minor',date:'2026-12-08',desc:'<b>One page per store, and hours that read like a schedule.</b> <b>Operations</b> was a tab with five rows in it — sweeper, cutoff, zone, services, QR — behind a click that left Basic Info half empty; it is a group on the same page now, beside Store and Record. The time zone carries what its name does not: the <b>current UTC offset</b> and the local clock. <b>Operation Hours</b> (was Open Hours) prints the week with today tinted, the door&#8217;s state in the card header (<i>open now · closes 11:00 pm</i>), 12-hour times and <i>Open 24 hours</i> for a locker. The demo data reads like a feed: a newsstand opens at 5:30, a postal annex shuts at 7pm and not on Sunday, and every store carries the zone of the city it is in instead of America/Chicago.'},
  {v:'8.8.0',type:'minor',date:'2026-12-08',desc:'<b>The profile says what it is and what it is not.</b> Every tab now carries its phase: <b>Basic Info, Operations, Open Hours, Issues</b> are phase 1, <b>Change History</b> is phase 2 — and so is any field-level <code>changed</code> badge inside a phase-1 tab, because that badge is a <i>diff against the last snapshot</i>, not a reading of the record. <b>Hours &amp; Services</b> became <b>Open Hours</b>: services already live in Operations, and hours are now printed as a week — one row per day, <code>MON 9:00 am to 6:00 pm</code>, <code>SUN Closed</code>, instead of a comma-separated string. Feeds that send <code>["DAY", start, end]</code> and feeds that send <code>{day, timeRanges}</code> are folded into one shape at load, so a day can never appear twice.'},
  {v:'8.7.0',type:'minor',date:'2026-11-30',desc:'<b>The list pages, and the page is not the result.</b> Twenty rows by default, 50 or 100 on request. Ranking runs first and the page slices the ranked list, so page 2 of a zip lookup is still the next twenty <i>by score</i>. The count stays about the whole result (<code>33 · page 1 of 2</code>), Export writes every filtered row rather than the visible page, and a tick lives in a set instead of the DOM — changing the page keeps the selection, and the batch bar says how much of it is elsewhere (<code>2 selected · 1 on other pages</code>). <b>Select all</b> means the page you are looking at.'},
@@ -2025,10 +2027,10 @@ var ISSUES=[
  {id:'ISS-0011',vendorId:'LOC-00183',field:'postal',subField:'postal_code',type:'INCONSISTENT',severity:'blocking',
   reason:'Postal 92058 belongs to Oceanside, but the street line says "Mission Ave Ste 148" which is 92054 — carrier cannot route',status:'reported',raisedBy:'Alex Chen',raisedAt:'2026-11-02 14:02:10'},
  {id:'ISS-0012',vendorId:'LOC-00180',field:'hoursText',subField:'SATURDAY',type:'MISSING',severity:'warning',
-  reason:'Saturday has no time range — the location shows as closed on the busiest drop-off day',status:'open',raisedBy:'Sarah Lin',raisedAt:'2026-11-01 10:44:05'},
+  reason:'',status:'open',raisedBy:'Sarah Lin',raisedAt:'2026-11-01 10:44:05'},
  {id:'ISS-0013',vendorId:'LOC-00179',field:'phone',subField:'',type:'FORMAT',severity:'warning',
   reason:'Phone is 7 digits ("5550142") — customers cannot dial it from outside the area code',status:'open',raisedBy:'Sarah Lin',raisedAt:'2026-11-02 16:20:51'},
- {id:'ISS-0014',vendorId:'LOC-00184',field:'hoursText',subField:'MONDAY',type:'STALE',severity:'warning',
+ {id:'ISS-0014',vendorId:'LOC-00177',field:'hoursText',subField:'',type:'STALE',severity:'warning',
   reason:'Hours unchanged since 2024 and now conflict with the store’s own website (closes 16:00, not 17:00)',status:'open',raisedBy:'Alex Chen',raisedAt:'2026-11-03 09:15:02'},
  {id:'ISS-0015',vendorId:'LOC-12193',field:'name',subField:'',type:'INCORRECT',severity:'warning',
   reason:'Name still carries the old co-op brand — the store was rebranded in 2025, so the customer-facing label is misleading',status:'open',raisedBy:'Sarah Lin',raisedAt:'2026-11-03 15:08:44'},
@@ -2041,11 +2043,11 @@ var ISSUES=[
  {id:'ISS-0019',vendorId:'LOC-00178',field:'hoursText',subField:'',type:'MISSING',severity:'blocking',
   reason:'No opening hours at all — the store is live, but nobody can say when the door is open',status:'open',raisedBy:'Sarah Lin',raisedAt:'2026-11-04 11:18:05'},
  {id:'ISS-0020',vendorId:'LOC-12194',field:'hoursText',subField:'SATURDAY',type:'INCORRECT',severity:'warning',check:'short',
-  reason:'Saturday reads 10:00-12:00 — two hours, while Monday to Friday in the same feed run 9:00 to 19:00',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:10'},
+  reason:'Saturday reads 10:00-12:00 — two hours',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:10'},
  {id:'ISS-0021',vendorId:'LOC-12193',field:'hoursText',subField:'SUNDAY',type:'INCORRECT',severity:'warning',check:'short',
-  reason:'Sunday reads 11:00-13:00 — two hours, while the other six days of the same feed run 7:00 to 23:00',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:12'},
+  reason:'Sunday reads 11:00-13:00 — two hours',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:12'},
  {id:'ISS-0022',vendorId:'LOC-10024',field:'hoursText',subField:'WEDNESDAY',type:'INCORRECT',severity:'warning',check:'short',
-  reason:'Wednesday reads 06:00-08:30 — two and a half hours, while the rest of the week runs 5:30 to 23:00',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:14'}
+  reason:'Wednesday reads 06:00-08:30 — two and a half hours',status:'open',raisedBy:'Hours check',raisedAt:'2026-11-05 02:31:14'}
 ];
 var INTAKE=[
  {vid:'LOC-00187',status:'open',detected:'2026-10-30 02:31:44',issues:['address_line1 is empty','opening_hours missing — customer-facing hours cannot be validated']},
@@ -3624,7 +3626,7 @@ function issueRow(i){
     +'<span class="rc-meta" style="margin:0">'+(i.severity==='blocking'?'blocks sign-off':'warning only')+'</span>'
     +'<span class="risk '+(i.status==='reported'?'risk-review':'risk-block')+'">'+esc(i.status==='reported'?'reported to owner':i.status)+'</span></div>'
     +'<div class="rc-meta" style="color:var(--text-secondary)">'+esc(storeLine(v))+'</div>'
-    +'<div class="rc-meta">'+esc(whyOf(i))+'</div>'
+    +(whyOf(i)?'<div class="rc-meta">'+esc(whyOf(i))+'</div>':'')
     +'<div class="rc-meta">'+esc(i.id)+' · raised by '+esc(i.raisedBy)+' · '+esc(i.raisedAt)+'</div>'
     +(i.checkNote?'<div class="rc-meta"><b>✔ checked '+esc(i.lastChecked||'')+'</b> · '+esc(i.checkNote)+(i.checkRun?' · '+esc(i.checkRun):'')+'</div>':'')
     +'<div class="rc-actions">'
@@ -3632,9 +3634,21 @@ function issueRow(i){
     +'<span class="rc-meta" style="margin:0">The value never changes here, and nobody closes it by hand — the next push either fixes it or it stays open.</span>'
     +'</div></div>';
 }
+/* v8.9.1 — a day-level hours issue names the day the way a person says it:
+   "Opening hours · Saturday", not "Opening hours · SATURDAY". The sub-field is still
+   the stored day code; only the label is prose. */
+var DAY_EN={MONDAY:'Monday',TUESDAY:'Tuesday',WEDNESDAY:'Wednesday',THURSDAY:'Thursday',
+            FRIDAY:'Friday',SATURDAY:'Saturday',SUNDAY:'Sunday'};
+var DAY_ZH={MONDAY:'周一',TUESDAY:'周二',WEDNESDAY:'周三',THURSDAY:'周四',
+            FRIDAY:'周五',SATURDAY:'周六',SUNDAY:'周日'};
+function dayLabel(d){
+  var k=String(d||'').toUpperCase();
+  if(!DAY_EN[k])return d;
+  return (typeof LANG!=='undefined'&&LANG==='zh')?DAY_ZH[k]:DAY_EN[k];
+}
 function fieldLabel(i){
   var names={name:'Name',addr1:'Street address',city:'City',state:'State',postal:'Postal code',latitude:'Coordinates',sweeper:'Sweeper',hoursText:'Opening hours',phone:'Phone'};
-  return tr(names[i.field]||i.field)+(i.subField?' · '+i.subField:'');
+  return tr(names[i.field]||i.field)+(i.subField?' · '+dayLabel(i.subField):'');
 }
 function storeLine(v){
   if(!v)return '';
@@ -3932,7 +3946,7 @@ function vendorPanels(v){
     return psec('Issues',list.length?list.map(function(i){
       return '<div class="rc-item"><div class="rc-item-head"><span class="badge badge-gray">'+esc(fieldLabel(i))+'</span>'+typeBadge(i)+'<span class="rc-meta" style="margin:0">'+(i.severity==='blocking'?'blocks sign-off':'warning')+' · '+esc(i.raisedAt)+' · '+esc(i.raisedBy)+'</span><span class="risk '+(i.status==='fixed'?'risk-auto':i.status==='reported'?'risk-review':'risk-block')+'">'+esc(i.status)+'</span>'
       +(i.closedBy==='AUTO_SYNC'?'<span class="phase" data-phase="2" title="'+esc(tr('Phase 2 — the sync closes the issue when the value arrives'))+'"></span>':'')
-      +'</div><div class="rc-meta">'+esc(whyOf(i))+'</div></div>';
+      +'</div>'+(whyOf(i)?'<div class="rc-meta">'+esc(whyOf(i))+'</div>':'')+'</div>';
     }).join(''):'<div style="font-size:12.5px;color:var(--text-tertiary)">No issue flagged on this record.</div>');
   }
   return historyBlock(v.id);
@@ -4111,7 +4125,7 @@ function exportIssues(){
   set('LOC-00177',M('09:00-12:00,13:00-17:00','10:00-14:00'),'America/New_York','15:00');
   set('LOC-00178',M('08:30-18:00','09:00-15:00'),'America/Denver','16:00');
   set('LOC-00179',M('09:00-18:00','10:00-16:00'),'America/Chicago','16:00');
-  set('LOC-00180',M('08:30-18:00','09:00-13:00'),'America/Chicago','16:30');
+  set('LOC-00180',M('08:30-18:00'),'America/Chicago','16:30');   /* Saturday never arrived */
   set('LOC-00182',M('09:00-18:30','09:00-17:00','11:00-15:00'),'America/Chicago','17:00');
   set('LOC-00183',M('09:00-18:00','10:00-15:00'),'America/Los_Angeles','16:00');
   set('LOC-00185',M('09:00-17:00'),'America/New_York','15:30');
@@ -4132,8 +4146,6 @@ function exportIssues(){
      baseline is taken, otherwise the snapshot is taken from a ranking. */
   ensureLiveSources();
   enforceListOnProviderFlags(false);
-  var v80=findVendor('LOC-00180');
-  if(v80){v80.hoursText='Mon - Fri: 08:30am to 06:00pm\nSat: 09:00am to 01:00pm';v80.hoursOfOp=[{day:'MONDAY',timeRanges:[{startTime:'08:30',endTime:'18:00'}]},{day:'TUESDAY',timeRanges:[{startTime:'08:30',endTime:'18:00'}]},{day:'WEDNESDAY',timeRanges:[{startTime:'08:30',endTime:'18:00'}]},{day:'THURSDAY',timeRanges:[{startTime:'08:30',endTime:'18:00'}]},{day:'FRIDAY',timeRanges:[{startTime:'08:30',endTime:'18:00'}]},{day:'SATURDAY',timeRanges:[{startTime:'09:00',endTime:'13:00'}]}];}
   var v6=findVendor('LOC-00181'); if(v6)v6.name='Private Postal Systems LLC';
   var v3=findVendor('LOC-00178'); if(v3)v3.postal='80221';
   var v93=findVendor('LOC-12193'); if(v93)v93.postal='';

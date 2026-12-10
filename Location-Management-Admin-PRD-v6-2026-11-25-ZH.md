@@ -1,6 +1,6 @@
 # Location 管理后台 — 产品需求文档（中文版）
 
-**版本 8.9.0 ｜ 2026-12-08 ｜ 状态：待评审**
+**版本 8.9.1 ｜ 2026-12-10 ｜ 状态：待评审**
 
 配套文件：可交互原型（`index.html`）· 判重规则 `Deplicate-check-v3.0-2026-11-23.md` · 数据库字段映射（v5.1.0，尚未按本模型更新）
 
@@ -550,9 +550,10 @@ new ──────────(上线)─────────> synced
 23. 确认 `Mark as duplicate` 会在同一次动作里**启用保留方**；即使在线的是被弃那条，店也不会掉线。供应商报 `inactive` 或数据库里被 block 的保留方不会被启用，且弹框在点击前就写明这一点。
 24. `duplicate of` 上有解除按钮；确认后指针清空、两条记录的号 / 值 / 启用状态一律不变、日志记 `DUPLICATE_UNMARKED`，这一对回到 Duplicate Check。
 25. 分数只看 Address Line 1：比对前剥掉单元号，名称 / 邮编 / 城市 / 州改了分数不变，同街不同门牌低于同门牌。
-26. 点记录行里的 Vendor Location ID 进入该记录的详情页。标签页带阶段：**Basic Info / Operations / Open Hours / Issues 为一期，Change History 为二期**；一期标签里字段上的 `changed` 徽章同样标二期，因为它是与上次快照的差异。
+26. 点记录行里的 Vendor Location ID 进入该记录的详情页。标签页带阶段：**Basic Info / Operation Hours / Issues 为一期，Change History 为二期**；一期标签里字段上的 `changed` 徽章同样标二期，因为它是与上次快照的差异。
 27. Operation Hours 恰好七行、周一到周日，读作 `MON 5:30 am to 11:00 pm` / `SUN Closed` / `Open 24 hours`；今天那行高亮，头部写出此刻是否营业；同一个星期几不出现两次；没有结构化营业时间的记录直说没有，而不是七行 `Closed`。
 28. Basic Info 里直接带着运营事实（揽收方、截单、时区、服务、扫码），不再单开标签；时区行给出当前 UTC 偏移与当地时间 —— 加州的门店报太平洋偏移，不是芝加哥。
+29. 按天的营业时间异常用日常写法点出星期 —— `Opening hours · Saturday`，判断交给类型徽章（`Missing` / `Incorrect`）；`Missing` 的那天不写理由，短营业的那天只写读到什么 —— `Saturday reads 10:00-12:00 — two hours`，不与一周其余几天作比较。
 19. **供应商状态为 `inactive`（或 `removed`）的记录渲染禁用开关**，任何路径都无法上线，也不会被发号。
 20. **QR 列就在 Sweeper 旁边**，只有来源支持投递时才显示 `QR`，否则是横杠。
 
@@ -583,4 +584,4 @@ new ──────────(上线)─────────> synced
 
 ---
 
-*文档结束。版本 8.9.0，2026-12-08。*
+*文档结束。版本 8.9.1，2026-12-10。*
